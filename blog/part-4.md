@@ -43,7 +43,7 @@ Log token counts per request and look at the distribution. Often most of the bil
 
 ### Technique 1: Prompt caching (provider side)
 
-Many providers can **cache the processed prefix of your prompt**. If the beginning of your prompt is identical across requests, the repeated part is billed at a discount and is processed faster. Details differ by provider (minimum prefix length, how long entries live, whether you mark cache points explicitly or it's automatic), so read your provider's docs.
+Many providers can **cache the processed prefix of your prompt**. If the beginning of your prompt is identical across requests, the repeated part is billed at a discount, and providers often advertise lower latency too. Measure that second claim yourself. When I measured it on a production voice agent, about 98% of requests hit the cache and the first reply was still only about 70 ms faster at the median (1,163 ms vs 1,235 ms), because the reply itself is generated fresh on every call. A cache hit means the model doesn't re-read the prompt. It doesn't skip generating the answer. <!-- TODO(boopathi): link your Sherlock prewarm post here. --> Details differ by provider (minimum prefix length, how long entries live, whether you mark cache points explicitly or it's automatic), so read your provider's docs.
 
 The part that's yours to control is **prompt layout**:
 
