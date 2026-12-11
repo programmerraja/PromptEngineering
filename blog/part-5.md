@@ -182,6 +182,8 @@ Raw agreement can flatter you. If 90% of outputs are fine, a judge that always s
 
 LLMs are stochastic. The same input can pass four times and fail the fifth. A single run proves little. Run each case several times and track the **pass rate**, not a single pass/fail.
 
+How many cases and runs is enough? A useful back-of-the-envelope formula for the noise floor on a pass rate is `1 / sqrt(n × runs)`. For example, if you have 25 cases and run each twice (50 total trials), your noise band is roughly ±14 percentage points—meaning a one- or two-case swing is just random noise, not a real improvement. In practice, 20 to 30 frozen cases are enough to decide whether to keep or revert a single change, while a production cutover is much safer at 50+ cases with around 5 runs each. Change one thing at a time, look at quality and cost per task together, and stop tweaking when two attempts in a row don't beat your baseline past the noise.
+
 Here's a deliberately small harness that does the basics: cases with named checks, repeated runs, per-check pass rates, and a comparison against a saved baseline.
 
 ```python
@@ -267,7 +269,7 @@ Single-turn prompts are the easy case. Agents with multiple turns and tool calls
 - Turn 3 is fine on its own but **contradicts turn 1**.
 - The agent **responded correctly to the last message** but missed that the earlier tool result changed the situation.
 
-So a case for an agent is a *script*: a series of user turns, with **mocked tool responses** at each tool call. You run the agent against the script and check the whole transcript: the replies, the tool calls (names and arguments), and the order. Mocking the tools makes cases cheap and repeatable. You can save a scenario once and re-run it on every prompt or model change. Read the tool results too, not only the final reply. A wrong answer is sometimes caused by what a tool wrote into the context, which is what Part 6 is about.
+So a case for an agent is a *script*: a series of user turns, with **mocked tool responses** at each tool call. You run the agent against the script and check the whole transcript: the replies, the tool calls (names and arguments), and the order. Usually you want to grade the **overall conversation outcome** rather than each turn on its own—turn 4 might look perfectly polite and still be wrong because turn 2 called the wrong tool. Similarly, if your task is a classifier (like spam vs. not spam), don't boil everything down to one accuracy percentage: a change can keep overall accuracy flat while quietly doubling your false positives. Tracking precision, recall, and false-positive rate separately makes that tradeoff visible. Mocking the tools makes cases cheap and repeatable. You can save a scenario once and re-run it on every prompt or model change. Read the tool results too, not only the final reply. A wrong answer is sometimes caused by what a tool wrote into the context, which is what Part 6 is about.
 
 For multi-turn tests that also cover audio, [aiewf-eval](https://github.com/kwindla/aiewf-eval) supports text, realtime audio, and speech-to-speech in one harness. [Dropbox's write-up](https://dropbox.tech/machine-learning/practical-blueprint-evaluating-conversational-ai-at-scale-dash) is a practical blueprint for evaluating conversational systems once you have more than a handful of cases.
 
@@ -306,6 +308,11 @@ Treat a model like a dependency that can change under you:
 ### Choosing a model
 
 I don't choose a model from its spec sheet (context window, advertised settings). I run my golden dataset on the candidates and look at how each one does on my task. Public leaderboards such as [LMArena](https://lmarena.ai/) are a good way to shortlist candidates, but they measure general preference, not your task. Run your own cases on the shortlist, and keep a standing set of prompts so that when a new model ships, comparing it takes minutes, not days.
+
+Two things that can quietly skew a model comparison:
+
+- **Reference answers written by the old model.** If you built your golden dataset by saving outputs from the model you're currently using, comparing a new model against those exact outputs rewards *imitating the old model*, not being right. A rubric or a quick human spot-check avoids that bias.
+- **Surprising jumps are often bugs in the eval.** Whenever a score suddenly leaps or craters, check the test cases before celebrating or blaming the model. Half the time a case is answerable from memory without using the context, easy to game, or rejected by an overly strict grader.
 
 
 ## Step 8: After Launch, Keep the Loop Running

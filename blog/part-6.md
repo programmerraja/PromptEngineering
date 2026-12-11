@@ -146,10 +146,19 @@ Here is how some common voice-agent requests map to layers. The specifics follow
 | Never refund over a limit | Code | Enforce the limit in the refund tool. A prompt rule alone can fail. |
 | Be warm and concise | Prompt | This one really is wording. |
 
-Two lessons from this table:
+Three lessons from this table:
 
 1. **Putting a config problem in the prompt does nothing.** "Speak slowly" in a prompt can't change a speech rate setting. It only adds a line the model must read every call.
 2. **Hard rules belong in code, with the prompt as backup.** If breaking a rule is costly (money, privacy, safety), don't rely on a sentence the model might ignore. Make the tool reject it.
+3. **If the output is fully determined by the inputs, you don't need an LLM.** Routing, tallying, formatting, and simple lookups belong in plain code. Every extra model call adds latency, cost, and variance—save the model for the steps that actually need judgment.
+
+### Three harness details that bite in production
+
+Even if you aren't building a voice agent, the code wrapping your API calls shapes cost, speed, and quality in ways the prompt can't fix:
+
+- **Treat conversation history as append-only.** Rewriting the system prompt, swapping tools, or editing earlier messages mid-session breaks your prompt cache (Part 4)—and on models that preserve internal thinking across turns, it can throw away the model's earlier reasoning too. If you need to inject a new instruction mid-conversation, append it as a new message instead of editing the top, and switch models between conversations rather than inside one.
+- **Know the difference between a hard stop and a signal.** Things like `max_tokens`, a cap on tool calls, or a request timeout are **stops** enforced from outside—the model never sees them coming, so hitting one ends the task with no answer. A token budget or an elapsed-time note appended after the latest user message is a **signal** the model can see and pace itself to, though it won't stop a stalled call. They work best together. (One caveat: telling the model "you're running out of context" often makes it wrap up early even when it still had room.)
+- **Latency has its own equation.** Total wait time is roughly `number of calls × time to first token + output tokens ÷ output speed + everything outside the model` (tools, network, retries). On thinking models, **time to first token** isn't the same as **time to first visible output**—the user still waits through the thinking phase before seeing text, and streaming only makes the wait *feel* shorter. And because API speed drifts by the hour, always time your before-and-after versions in the same run on the same tasks, not against a number from yesterday.
 
 ---
 

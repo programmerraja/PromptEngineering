@@ -539,6 +539,18 @@ Newer models can **reason internally before they answer**: OpenAI's reasoning mo
 
 The mental model: techniques that **add computation** matter less as models reason on their own. Techniques that **add information or constraints** keep mattering. Part 6 is about the second kind.
 
+### Prompts written for older models can work against newer ones
+
+One thing I keep running into when people upgrade models: they bring their old prompt along untouched, and things actually get *worse*. Newer models follow instructions much more literally than older ones did, so the tricks we used to write around old model quirks start backfiring:
+
+- **Shouting stops working.** On older models, writing `CRITICAL: You MUST...` or `NEVER do X` was sometimes the only way to get them to listen. On newer models, stacking those words makes the model over-trigger tools or turn overly cautious. The flip side is also true: soft hedges like "try to include a summary if possible" get read literally as "this is optional." Saying what you actually want once, in plain language, with the reason behind it, works better.
+- **Step-by-step prompts duplicate the work.** If a model already thinks internally, telling it to "think step by step" or fill out a `<scratchpad>` often makes it write its reasoning out a second time in the visible output—you pay for those tokens twice. If you want more or less reasoning, that's a model setting (like effort or reasoning depth), not a sentence in the prompt.
+- **Rigid scripts get in the way.** A 10-step `STEP 1, STEP 2` checklist was helpful when models couldn't plan well. For judgment tasks on newer models, the model's own plan often beats a hand-written script. Keep numbered steps only when the exact order genuinely matters.
+- **"Don't do X" lists can backfire.** Rules that protect real business logic ("never issue a refund over $50") belong in the prompt, along with *why*. But long lists of style bans ("don't start with 'Certainly'", "never use buzzwords") written for an older model's habits can actually prime those exact words. It's usually cleaner to describe the style you *do* want.
+- **Old examples carry old habits.** Remember from earlier: examples are the strongest signal in a prompt. If your few-shot examples were written for an older model, they quietly freeze that older model's length and tone into the new one.
+
+A simple question I use when reviewing an old prompt: **could the model already know this?** Keep everything only *you* know—your audience, your product, your tool contracts, and the reasons behind your rules. Cut generic reminders ("be accurate and helpful") and old workarounds that you no longer need. The goal isn't to make the prompt shorter; it's to stop fighting the model with yesterday's fixes.
+
 
 ## Putting It Together: A Code Review Prompt
 

@@ -40,6 +40,7 @@ Per request, you pay for:
 
 Log token counts per request and look at the distribution. Often most of the bill is a few things: a very long system prompt repeated on every call, a huge retrieved context, or reasoning on queries that didn't need it. Fix the big item first.
 
+One mental shift helps before you start cutting: **measure cost per completed task, not cost per token.** A pricier model that solves a problem in two turns can easily be cheaper than a small model that takes eight turns and still gets it wrong—because a failed attempt still bills its tokens, plus the retry. And in multi-turn agent loops, input cost grows roughly with the *square* of the turn count: every new turn resends the system prompt, tools, and every previous turn, so turn 1 gets billed over and over again.
 
 ### Technique 1: Prompt caching (provider side)
 
@@ -54,9 +55,15 @@ The part that's yours to control is **prompt layout**:
 
 Put everything that doesn't change **first** and everything that does **last**. If you put a timestamp or the user's name at the top of the system prompt, the prefix is different every time and the cache never hits.
 
+There are a few subtle ways prompt caching can quietly go wrong in production:
+
+- **Writes cost more than normal input.** Caching isn't free to set up. On Anthropic's API, for instance, writing to a 5-minute cache costs 1.25× normal input (and 2× for a 1-hour cache), while reading from it is a small fraction of the input price. That means a 5-minute cache breaks even after two requests, and a 1-hour cache needs at least three. If your prompt ends with unique per-request data (like a user's question or freshly retrieved rows) and you cache the whole thing, you pay the write premium on bytes that will never be read again. Mark the end of the *shared* part instead—and if the start of your prompt changes on every call, leave caching off.
+- **Silent cache-breakers.** When a cache breaks, nothing throws an error—your requests still succeed, and your bill just quietly climbs. Common causes are `datetime.now()` or a request ID inside the system prompt, JSON keys serialized in a different order, or a tool list that changes per user. Because providers typically process `tools`, then `system`, then `messages`, changing a single tool invalidates everything after it. Changing thinking or effort settings mid-conversation does the same to the message cache.
+- **Check the usage logs, not just the code.** In a healthy multi-turn loop, cache reads should cover almost all of the prior conversation and cache writes should be roughly one new turn. One gotcha when reading logs: `input_tokens` often reports only the *uncached* tail, so the real prompt size is uncached input + cache writes + cache reads.
+
 This also fits what we saw in Part 3 about placement: instructions at the start, the question at the end.
 
-Cost: almost nothing. Risk: low. Do this first.
+Cost: almost nothing. Risk: low, as long as you verify hits in your usage logs. Do this first.
 
 
 ### Technique 2: Response caching (your side)
@@ -82,11 +89,12 @@ How often it hits depends entirely on your traffic. Measure your repeat rate bef
 
 ### Technique 3: Shorter prompts and shorter outputs
 
-The cheapest token is the one you don't send.
+The cheapest token is the one you don't send. That said, once your prefix is cached, **what really drives the bill isn't prompt length—it's the extra actions your prompt triggers.**
 
-- **Trim the prompt by hand first.** Remove repeated instructions, dead examples, and rules that no longer matter. Prompts grow by accretion. Re-test after trimming.
-- **Constrain the output.** Ask for the format you need (a label, JSON with named fields) instead of prose. Set `max_tokens`. Use [Chain of Draft](./part-3.md) instead of full CoT where it holds up.
-- **Don't send what the model doesn't need.** Retrieve three relevant passages, not thirty.
+- **Look for lines that cause extra work, not just extra words.** A few extra sentences in a cached system prompt are nearly free. An instruction that makes the model run an extra tool call is not. In Anthropic's published cost breakdowns, a single extra tool round added roughly a third to per-case cost; a line saying "verify twice" added about 48% through duplicate lookups, and "be maximally thorough" added about 39% through unneeded tool calls.
+- **Shape the output in the prompt, not with `max_tokens`.** Ask for the exact format you want (a label, JSON with named fields, or a short example) and use [Chain of Draft](./part-3.md) instead of full CoT where it holds up. It's tempting to lower `max_tokens` to force shorter answers, but `max_tokens` is a **safety backstop, not a length dial**—the model never sees it, so hitting it just cuts the response off mid-thought. In Anthropic's coding runs, tight caps cut off a large share of attempts and didn't improve cost per solved task. Keep `max_tokens` high enough that normal runs never hit it.
+- **Don't send what the model doesn't need.** Retrieve three relevant passages, not thirty, and downscale images to the resolution the task actually needs.
+- **Be careful with clearing history in long loops.** Deleting old tool results mid-session feels like it should save money, but it rewrites the cached prefix—in Anthropic's published test, clearing old results actually cost more than it saved. It's useful when you're running out of context window, not as a cost lever. Summarizing and continuing (compaction) only paid off on genuinely long sessions (cutting roughly a third off the bill there, and saving nothing on short ones).
 
 #### Automatic compression: LLMLingua
 
@@ -154,6 +162,13 @@ Signals that look reasonable and aren't:
 
 Other caveats: a cascade adds latency (extra calls), different models fail in different ways, and your threshold must be calibrated on a labeled set. Log which tier answered, and watch the escalation rate over time.
 
+A few things that surprised me when looking at real production cost data:
+
+- **Try lowering reasoning effort before switching to a smaller model.** If your model has an effort or reasoning-depth setting, turning it down is often a cleaner tradeoff than swapping models. In Anthropic's published runs, research-style tasks barely lost accuracy at `low` effort while dropping cost per task by a third to a half. On harder coding tasks, each step down traded a few points of pass rate for a big drop in cost—and if you have an automated checker (like a test suite), running everything at low effort and re-running only the failures at high effort matched the high-effort pass rate for a little over half the cost.
+- **The hardest 10% of tasks decide your bill.** On easy, typical requests, almost every model looks fine and the cheapest one looks like a bargain. The real cost shows up in the hard tail where a cheap model loops or fails. In one 20-problem research run Anthropic published, just two problems accounted for 43% of the total spend.
+- **Multi-model setups only win in two shapes.** Splitting work across two models usually pays off either when a cheap model runs the loop and asks a stronger model for help on hard decisions, or when a strong planner farms out many independent chunks to cheap workers. If the task is one dependent chain, a single stronger model at lower effort usually beats the handoff overhead. Also worth knowing: parallel workers that start at the exact same moment don't share a prompt cache, because a cache entry only becomes readable once the first response starts streaming.
+- **If nobody is waiting, use the Batch API.** For evals, backfills, or nightly jobs, most providers offer an async batch tier—typically 50% off every token, stacked on top of prompt caching, in exchange for results arriving within 24 hours.
+
 
 ### Technique 6: Distillation and fine-tuning a smaller model
 
@@ -171,15 +186,16 @@ It pays off when volume is high, the task is narrow, and requirements are stable
 
 | Technique | Typical effort | Where the saving comes from | Main risk |
 | :-------- | :------------- | :-------------------------- | :-------- |
-| Prompt caching (provider) | Low | Discounted repeated prefix | None, if layout is static-first |
+| Prompt caching (provider) | Low | Discounted repeated prefix | Write premium on unique tails; silent cache-breakers |
+| Batch API (async jobs) | Low | ~50% off all tokens (stacks with cache) | Async only (up to 24h); no interactive loops |
 | Response caching | Low-medium | Skipped calls | Stale or wrong-user answers |
-| Trim prompt and output | Low | Fewer tokens | Dropping a needed rule; re-test |
+| Trim actions and output shape | Low | Fewer tool rounds and output tokens | Dropping a needed rule; re-test |
 | Compression (LLMLingua) | Medium | Fewer input tokens | Lost constraints; unreadable prompt |
 | Prompt adaptation | Medium | Fewer, better examples | Retrieval quality |
-| Cascade / routing | Medium-high | Cheap model handles easy cases | Bad accept check; added latency |
+| Effort sweep / cascade / routing | Medium-high | Lower effort or cheaper model on easy cases | Bad accept check; tail failures; added latency |
 | Distillation / fine-tuning | High | Much cheaper per call | Quality loss; staleness; data policy |
 
-**Suggested order:** measure, then layout for prompt caching, then trim, then response caching, then cascade, and only then consider fine-tuning.
+**Suggested order:** free wins first (measure, prompt caching, cut action-triggering prompt cruft, batch async work, response caching), then tradeoffs (effort sweep, cascade/model swap, fine-tuning). Don't sum overlapping ceilings: caching a document and deleting it claim the same tokens.
 
 
 ## Section B: Automation With DSPy
