@@ -1,7 +1,7 @@
 ---
 title: "Prompt Engineering From First Principles: The Mechanics They Don't Teach You - Part 6"
 date: 2026-12-06T16:00:00+05:30
-draft: true
+draft: false
 tags:
   - prompt-engineering
   - llm
@@ -10,19 +10,12 @@ tags:
   - voice-agents
 ---
 
-<!--
-  DRAFT NOTES FOR BOOPATHI (invisible when rendered)
-  Search for "TODO(boopathi)" to find the places that need your input.
-  The dental-clinic example is constructed by us to illustrate the pattern. It is NOT from your work, and the post says so.
--->
-
 Everything in this series so far has been about the prompt: how tokens work (Part 1), how to steer them (Part 2), techniques (Part 3), cost (Part 4), and how to measure (Part 5).
 
 This last part is about what sits **around** the prompt. A well-written prompt can still fail, because the prompt is only one piece of a larger system, and the model has no idea what the rest of that system looks like.
 
 I'll make this concrete with something I see all the time: **using AI to write prompts.**
 
----
 
 ## The Loop
 
@@ -30,9 +23,9 @@ Models are smart enough now that most people use one to write the prompt for the
 
 <!-- TODO need to change above intro -->
 
-1. Someone opens ChatGPT or Claude and types a line or two about the agent: "Write a prompt for a voice agent that books appointments."
-2. The model writes a prompt. They copy it into the agent and run a test call.
-3. Something is off. They go back to the same chat and say "fix this."
+1. We open ChatGPT or Claude and type a line or two about the agent: "Write a prompt for a voice agent that books appointments."
+2. The model writes a prompt. We copy it into the agent and run a test call.
+3. Something is off. We go back to the same chat and say "fix this."
 4. The model patches the prompt. Another test. Another problem. Another "fix this."
 5. Repeat.
 
@@ -73,14 +66,6 @@ I wrote about building this stack in my [Voice AI guide](#) <!-- TODO(boopathi):
 
 **2. Whoever writes the prompt has to know which stage owns which behavior.** Otherwise you end up asking the prompt to do something only a different stage can do.
 
-<!-- REMOVE BELOW SECTION -->
-### Even experienced teams assume
-
-In one of my production debugging posts, the **prewarm** of our voice agent turned out to be almost 60% of its LLM cost. We prewarm so the first reply is faster: send the model a request early and open the speech connections early. When I measured, the prompt cache was hitting (about 98% of the time) and the first-reply latency was nearly the same with and without prewarm (a p50 of about 1.2 seconds either way). A cache hit saves the model re-reading the prompt, but the reply is still generated fresh, token by token, and that is the wait the caller feels. We were also opening a second speech-to-text connection that never received the caller's audio, and for some text-to-speech providers the "warmup" held no connection open at all. <!-- TODO(boopathi): link the "Sherlock Holmes: Why Prewarming a Voice Agent Didn't Make the First Reply Faster" post -->
-
-The point isn't prewarming. It's that **we believed something about the harness without reading what it did.** Writing a prompt for a system you haven't read is the same mistake.
-
----
 
 ## What the Model Actually Sees
 
@@ -114,15 +99,11 @@ This is a bug you can only find by **reading the actual trace**: the tool call t
 
 ### 3. Tool definitions and tool results are part of the context
 
-Tool names, descriptions, parameter descriptions, and whatever the tool returns are all text in the same window as your prompt. A vague parameter description, or a tool response that is verbose or oddly worded, shapes the model's behavior as much as the system prompt does. Jake Heller's talk from Part 5 makes a related point: when an answer is bad, the cause is often bad *input* (poor retrieval, poor OCR), not the prompt. You only see that if you **look at what the model was actually given.** <!-- TODO(boopathi): check this paraphrase against the talk and adjust if it's off. -->
-
-<!-- Part 6 draft note: the original sentence attributed an exact quote to Heller; I wasn't able to verify it, so it was reduced to a paraphrase. -->
-
+Tool names, descriptions, parameter descriptions, and whatever the tool returns are all text in the same window as your prompt. A vague parameter description, or a tool response that is verbose or oddly worded, shapes the model's behavior as much as the system prompt does. Jake Heller's talk from Part 5 makes a related point: when an answer is bad, the cause is often bad *input* (poor retrieval, poor OCR), not the prompt. You only see that if you **look at what the model was actually given.** 
 
 
 For longer-running agents the same idea has a name: **context engineering**, deciding what goes into the window and what stays out. Anthropic's [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) is a good starting point. And remember [Lost in the Middle](https://arxiv.org/abs/2307.03172) from Part 3: where things sit in a long context matters.
 
----
 
 ## Prompt, Config, or Code: Which Layer Owns the Fix?
 
@@ -160,7 +141,6 @@ Even if you aren't building a voice agent, the code wrapping your API calls shap
 - **Know the difference between a hard stop and a signal.** Things like `max_tokens`, a cap on tool calls, or a request timeout are **stops** enforced from outside—the model never sees them coming, so hitting one ends the task with no answer. A token budget or an elapsed-time note appended after the latest user message is a **signal** the model can see and pace itself to, though it won't stop a stalled call. They work best together. (One caveat: telling the model "you're running out of context" often makes it wrap up early even when it still had room.)
 - **Latency has its own equation.** Total wait time is roughly `number of calls × time to first token + output tokens ÷ output speed + everything outside the model` (tools, network, retries). On thinking models, **time to first token** isn't the same as **time to first visible output**—the user still waits through the thinking phase before seeing text, and streaming only makes the wait *feel* shorter. And because API speed drifts by the hour, always time your before-and-after versions in the same run on the same tasks, not against a number from yesterday.
 
----
 
 ## The Fix: Give the Model the Context Before You Ask for a Prompt
 
@@ -178,26 +158,24 @@ Let's walk through all five with a made-up example.
 
 ### The use case
 
-A dental clinic wants a voice agent that books appointments. It runs on a hosted voice platform with these tools:
+A bank wants a voice agent that books branch visits (no account lookup or identity verification—just scheduling a visit). It runs on a hosted voice platform with two tools:
 
-- `lookup_patient(phone)`: finds an existing patient by phone number.
-- `check_availability(date)`: returns appointment slots for a date.
-- `book_appointment(patient_name, phone, slot_id)`: books a slot.
-- `transfer_to_human()`: hands the call to the front desk.
+- `check_slots(date)`: returns available visit slots for a date.
+- `book_visit(name, phone, email, slot_id)`: books a slot and sends a confirmation.
 
 ### What the loop produces
 
 The one-line request:
 
-> Write a prompt for a voice agent that books dental appointments.
+> Write a prompt for a voice agent that books bank branch visits.
 
 A typical first prompt looks something like this (simplified):
 
 ```text
-You are a helpful dental receptionist AI. Greet the caller warmly.
-Ask for their name, phone number and preferred date.
+You are a helpful bank assistant AI. Greet the caller warmly.
+Ask for their name, phone number, email, and preferred date.
 Present the available slots as a bulleted list.
-Confirm the details and thank the patient.
+Confirm the details and thank the caller.
 ```
 
 Now the test calls start. Here's the chain of complaints and patches:
@@ -214,12 +192,12 @@ Now the test calls start. Here's the chain of complaints and patches:
 After six rounds the prompt looks like this:
 
 ```text
-You are a helpful dental receptionist AI. Greet the caller warmly.
+You are a helpful bank assistant AI. Greet the caller warmly.
 Speak slowly and clearly.
-Ask for their name, phone number and preferred date.
+Ask for their name, phone number, email, and preferred date.
 Present the available slots as a bulleted list.
 IMPORTANT: Never use bullet points. Speak naturally.
-Confirm the details and thank the patient.
+Confirm the details and thank the caller.
 CRITICAL: Always repeat the email back letter by letter.
 Wait until the caller has fully finished speaking before replying.
 IMPORTANT: NEVER offer slots that are not available.
@@ -245,7 +223,7 @@ Now do what the loop skips: look at what the model actually received and did on 
 | Read slots as a bulleted list | Added a contradiction | The original line told it to | Prompt | **Edit** the original line to "say the slots in one natural sentence"; don't add a "never" below it |
 | Wrong email | Nothing reliable | STT returned the spoken form, and the tool parameter didn't say what format it expects | Tool definition | State the format in the parameter description, with an example |
 | Interrupted a phone number | Nothing. The prompt can't hear a pause | The turn-taking setting was too eager | Config | Use a more patient turn-taking setting for this agent |
-| Offered a taken slot | A rule the model may ignore | `check_availability` returned booked slots with a flag (`available: false`) that the model sometimes missed | Code | Return only free slots, and make `book_appointment` reject a taken slot with a clear error |
+| Offered a taken slot | A rule the model may ignore | `check_slots` returned booked slots with a flag (`available: false`) that the model sometimes missed | Code | Return only free slots, and make `book_visit` reject a taken slot with a clear error |
 
 Of five problems, **one** was solved in the prompt. The other four were config or tools. The chat patched the prompt four times for problems it couldn't fix.
 
@@ -255,14 +233,14 @@ This is the whole argument of this post in one table.
 
 ### Step 1: Write the context brief
 
-A **context brief** is a short document that tells the model what it needs to know about the system. Here's one for the dental agent. It is not a prompt. It's the material a prompt gets written from:
+A **context brief** is a short document that tells the model what it needs to know about the system. Here's one for the bank agent. It is not a prompt. It's the material a prompt gets written from:
 
 ```text
-# Agent: appointment booking for a dental clinic
+# Agent: branch visit booking for a bank
 
 ## What it does
-Books, and only books, new appointments for existing and new patients.
-It does not give medical advice, quote prices, or reschedule.
+Books, and only books, branch visits. No account lookup or verification.
+It does not give financial advice, quote rates, or access accounts.
 
 ## Where it runs
 Hosted voice platform. Pipeline: speech-to-text -> LLM -> text-to-speech.
@@ -284,14 +262,11 @@ Hosted voice platform. Pipeline: speech-to-text -> LLM -> text-to-speech.
 - Say times and dates naturally ("Tuesday at two thirty").
 
 ## Tools
-- lookup_patient(phone): phone as digits, for example "5551234567".
-  Returns patient record or "not found".
-- check_availability(date): date as YYYY-MM-DD. Returns ONLY free slots,
+- check_slots(date): date as YYYY-MM-DD. Returns ONLY free slots,
   each with slot_id and a spoken label. May return an empty list.
-- book_appointment(patient_name, phone, slot_id): rejects a taken slot
-  with an error. Always confirm details with the caller first.
-- transfer_to_human(): use when the caller asks for something outside
-  booking, asks for a person, or is upset.
+- book_visit(name, phone, email, slot_id): phone as digits ("5551234567"),
+  email as written ("john@gmail.com"). Rejects a taken slot with an error.
+  Always confirm details with the caller first.
 
 ## Enforced in code, not by the prompt
 - Slots offered are always free (the tool returns only free ones).
@@ -302,7 +277,7 @@ Hosted voice platform. Pipeline: speech-to-text -> LLM -> text-to-speech.
 - Caller gives an email and the transcript is wrong.
 - No slots on the requested date.
 - Caller changes their mind mid-booking.
-- Caller asks a medical question.
+- Caller asks about their account balance or loan rates.
 ```
 
 Look at what this does that a one-line request never could. It says the model only sees text, and that transcripts can be wrong. It lists what the prompt must **not** try to control. It names formats. It separates what code enforces. It lists real failure cases, which, as Part 5 said, become your first test cases.
@@ -331,32 +306,30 @@ A prompt written from that brief might look like this (an example, written by ha
 
 ```text
 # Personality
-You are the booking assistant for a dental clinic. You are calm, friendly,
-and brief. You speak in short sentences.
+You are the booking assistant for a bank. You are calm, friendly, and brief.
+You speak in short sentences.
 
 # Goal
-Book a new appointment. Collect the patient's name and phone number, find
-a date they prefer, offer available times, confirm, and book.
+Book a branch visit. Collect the caller's name, phone number, email, and
+preferred date, offer available times, confirm, and book.
 
 # Conversation
-- Look up the patient with their phone number first.
-- Ask for a preferred date, then check availability for it.
+- Ask for a preferred date, then check available slots for it.
 - Offer at most three times, in one natural sentence.
-- Before booking, read the name, phone number, and time back and wait for
-  a clear yes.
+- Collect their name, phone number, and email.
+- Before booking, read the name, phone number, email, and time back and wait
+  for a clear yes.
 - If there are no times that day, offer to check another day.
 
 # Tools
-- lookup_patient: use right after you have a phone number.
-- check_availability: use once you have a date.
-- book_appointment: use only after the caller said yes to the details.
-- transfer_to_human: use if the caller asks for anything other than
-  booking, asks for a person, or sounds upset.
+- check_slots: use once you have a date.
+- book_visit: use only after the caller said yes to the details.
   If a tool returns an error, say you're having trouble, then try once more.
-  If it fails again, transfer to a person.
+  If it fails again, apologize and ask them to call the branch directly.
 
 # Guardrails
-- Never give medical advice. Offer to transfer instead.
+- Never give financial advice, quote rates, or answer account questions.
+  Tell the caller this line only books branch visits.
 - Never guess a time, a date, or a detail you were not given.
 - If you are not sure what the caller said, ask them to repeat it.
 ```
@@ -400,7 +373,19 @@ Now run the cases from the brief, using the approach from [Part 5](./part-5.md),
 6. **Keep it short.** Every line costs tokens and latency on every turn. ElevenLabs' guide notes that prompts over about 2,000 tokens add latency and cost, and suggests splitting into specialized agents or moving reference material into a knowledge base. That's one vendor's number. The principle holds for any platform.
 7. **Strip the decoration.** AI-written prompts often carry clutter that adds no meaning: separator lines like `----` or `====`, extra blank lines, decorative headers, and stray characters such as a trailing backslash `\` or escaped quotes `\"`. Each one costs tokens on every call, and stray characters can confuse the model or the tooling that loads the prompt. Clean them out before you paste the prompt in, and check the diff after each change.
 
-<!-- TODO(boopathi): when your prompt-writing skill is ready, add a section here: what it does, how it embeds this workflow (context brief -> generate -> review -> test), how to install it, and a link. -->
+---
+
+## A Skill You Can Use
+
+I turned this workflow into an open agent skill in this repo: [`skills/voice-agent-prompt/`](../skills/voice-agent-prompt/). It works with any AI coding tool that supports skills (Cursor, Claude Code, and similar)—copy that folder into your skills directory and invoke it when writing, revising, reviewing, or improving a voice agent prompt.
+
+Here is what it enforces so the AI doesn't fall back into the patch loop:
+
+1. **Runtime first (`runtime.md`).** Before writing a single line of prompt, it investigates the system: for hosted platforms it reads current docs and your config; for self-built stacks (LiveKit, Pipecat, custom) it explores your code with `file:line` evidence. It builds an ownership table (prompt vs tool description vs config vs code) and stops for your approval.
+2. **Audience second (`audience.md`).** It records who is on the line, the languages they use, and whether they wanted the call (value vs pitch), and stops for your approval.
+3. **Design, then write.** It designs the conversation from your goal and audience (`design.md`), then writes three separate outputs: `prompt.md`, `tools.md` (reviewing and fixing tool descriptions so they don't repeat or conflict with the prompt), and `config-changes.md` (everything the prompt can't do, plus deterministic work that belongs in code).
+4. **Fresh review.** A separate reviewer checks the prompt, tools, and config against a checklist (mechanical pass + judgement pass) so the writer isn't grading its own work.
+5. **Improve from production.** Once the agent is live, an Improve mode groups real calls by situation and outcome, finds which layer owns each failure, and edits only what belongs in the prompt.
 
 ---
 
@@ -419,15 +404,10 @@ Now run the cases from the brief, using the approach from [Part 5](./part-5.md),
 | Changing several things at once | You can't tell what helped | One change per test |
 | Pasting AI decoration into the prompt: `----` separators, filler blank lines, stray `\` or `\"` | Extra tokens on every call, no meaning, and stray characters can confuse the model | Strip them before pasting; ask the reviewer to list them |
 
-<!-- TODO(boopathi): your voice-agent draft also listed "writing prompt as not instruction" and "assume LLM as human". I folded the second one into "assuming the model hears like a person". What did you mean by the first one? Add or reword in your own words. -->
-
----
-
 ## Beyond Voice
 
 Voice makes the harness easy to see, because there are visible stages. The same applies elsewhere. When you ask an AI to write instructions for a coding assistant, a support bot, or any agent, the same questions apply: What tools does it actually have? What context does it load, and when? What does the platform add or change? What is enforced outside the prompt?
 
----
 
 ## What This Series Was About
 

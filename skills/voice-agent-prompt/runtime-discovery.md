@@ -14,12 +14,10 @@ framework can behave differently.
 
 Ask the user which applies (more than one can):
 
-| Type | What it means | How to investigate |
-| :--- | :--- | :--- |
-| **Hosted platform** | The vendor runs the pipeline; you configure it in a dashboard or API (for example ElevenLabs Agents) | Config export, current vendor docs, the user |
-| **Self-built** | Your code assembles the pipeline (for example LiveKit Agents, Pipecat, or custom) | Code, config, the user |
-| **Hybrid** | A hosted platform calling your own LLM endpoint, server tools, or webhooks | Hosted method for the platform, code method for your parts |
-| **Speech-to-speech** | One model takes audio in and gives audio out | Same as above; record that the model may hear audio, and re-check every "text only" assumption |
+- **Hosted platform**: vendor runs the pipeline; configured in a dashboard or API (e.g. ElevenLabs Agents). Investigate via config export, current vendor docs, and the user.
+- **Self-built**: your code assembles the pipeline (e.g. LiveKit Agents, Pipecat, custom). Investigate via code, config, and the user.
+- **Hybrid**: hosted platform calling your own LLM endpoint, server tools, or webhooks. Use hosted method for the platform, code method for your parts.
+- **Speech-to-speech**: one model takes audio in and gives audio out. Same as above; record that the model may hear audio, and re-check every "text only" assumption.
 
 ## Step 2: Answer the questions
 
@@ -88,7 +86,7 @@ Record exact words when fixed. The prompt must not repeat them.
 ### H. Model and limits
 - LLM model and version, temperature, max output tokens.
 - The platform's or team's guidance on prompt structure and size, with the source. This becomes the prompt budget.
-- Prompt caching, and what invalidates it (for example per-call values placed early).
+- Prompt caching, and what invalidates it (for example per-call values placed early, or mid-call edits to the system prompt or tool list instead of appending new messages).
 
 ### I. Observability
 - Where transcripts, traces, and full LLM requests can be seen.
@@ -99,13 +97,11 @@ Record exact words when fixed. The prompt must not repeat them.
 Mark it unknown, write the question that would settle it, and record the safe
 assumption the design follows until then. Examples:
 
-| Unknown | Design for |
-| :--- | :--- |
-| Whether short words spoken over the agent reach the model | They may never arrive; never rely on them |
-| Whether interrupted agent turns are cut in history | The caller may not have heard the end; re-ask what matters |
-| Whether the platform adds text to the prompt | It may; keep formatting and language rules minimal |
-| Who normalizes numbers for speech | Nobody; keep spoken output in spoken form |
-| What two speakers look like in the transcript | Merged text; confirm before acting on mixed speech |
+- **Short words spoken over the agent**: assume they may never arrive; never rely on them.
+- **Interrupted agent turns in history**: assume the caller may not have heard the end; re-ask what matters.
+- **Platform-injected prompt text**: assume it may exist; keep formatting and language rules minimal.
+- **Number normalization**: assume nobody normalizes; keep spoken output in spoken form.
+- **Two speakers in transcript**: assume merged text; confirm before acting on mixed speech.
 
 ## Investigating a hosted platform
 
@@ -170,12 +166,10 @@ End with:
 
 ```markdown
 ## Ownership
-| Behaviour | Owner (prompt / tool description / config / code) | Where it is controlled | What the prompt must do | Source |
-| :--- | :--- | :--- | :--- | :--- |
+- **<behaviour>** — owner: prompt / tool description / config / code; controlled in: <where>; prompt must: <what>; source: <source>
 
 ## Unknowns
-| Question | Why it matters | Safe assumption | Who can answer |
-| :--- | :--- | :--- | :--- |
+- **<question>** — why it matters: <reason>; safe assumption: <assumption>; who can answer: <who>
 ```
 
 The ownership table gets a row for every behaviour the user, the existing

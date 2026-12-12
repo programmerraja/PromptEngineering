@@ -32,10 +32,9 @@ answers only part; changes their mind; asks something back; can't continue
 now; isn't the person the agent needs; speech is unclear; a tool fails; asks
 for something outside the agent's job.
 
-Record them in design.md:
+Record them in design.md, one bullet per situation:
 
-| Situation | How it looks in the transcript | How the agent handles it | Ends the call or acts? | How common (from Phase 3 or a guess) |
-| :--- | :--- | :--- | :--- | :--- |
+- **<situation>**: how it looks in the transcript; how the agent handles it; ends the call or acts (yes/no); how common (from Phase 3 or a guess).
 
 Most situations are handled by the agent's **default behaviour**: respond to
 what the person actually said, within the agent's limits, then return to the

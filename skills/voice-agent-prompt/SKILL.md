@@ -1,17 +1,10 @@
 ---
 name: voice-agent-prompt
 description: >-
-  Writes, revises, reviews, or improves system prompts for real-time voice
-  agents on any runtime: hosted platforms (such as ElevenLabs) or self-built
-  stacks (such as LiveKit or Pipecat). Before writing, it investigates the
-  runtime and the audience and records what the prompt, tool descriptions,
-  config, and code each control, for the user to approve. Then it designs the
-  conversation from the agent's goal and audience, writes the prompt, tool
-  descriptions, and config changes, has them reviewed by a fresh reviewer, and
-  improves them from production calls. Use when writing, fixing, reviewing, or
-  improving a voice agent prompt, or when the user mentions a voice agent,
-  phone agent, or call agent prompt, or asks why their voice agent behaves
-  wrongly.
+  Writes, revises, reviews, and improves voice agent prompts by investigating
+  the runtime and audience first, then producing the prompt, tool descriptions,
+  and config changes. Use when writing, fixing, reviewing, or improving a voice
+  agent, phone agent, or call agent prompt.
 ---
 
 # Voice Agent Prompt
@@ -27,10 +20,12 @@ already does, and fit a generic caller instead of the real one.
 
 ## Principles
 
-1. **Ask, don't assume.** If a fact about the runtime, the audience, the
-   business, compliance, or safety is missing or ambiguous, ask the user.
-   Offer a few suggested answers with the safest one first. If the user skips
-   a question, record your assumption as open, never as approved.
+1. **Ask, don't assume—but read first, ask last.** Inspect any code, config,
+   or docs the user provided before asking questions. When a fact about the
+   runtime, audience, business, compliance, or safety is still missing or
+   ambiguous, batch related questions together with a recommended default
+   (safest option first). If the user skips a question, record your assumption
+   as open, never as approved.
 2. **When a runtime fact stays unknown, design for the safe case**, and list
    it as open.
 3. **Every behaviour has one owner**: the prompt, a tool description, config,
@@ -69,15 +64,13 @@ says what Light skips. Switch to Full if an answer changes.
 
 Ask where to keep this agent's files (default `voice-agents/<agent-name>/`):
 
-| File | Contents |
-| :--- | :--- |
-| `runtime.md` | What the model receives, what happens to its reply, who owns each behaviour |
-| `audience.md` | Call type, languages, who is on the line, and what that changes |
-| `design.md` | Goal summary and the conversation design |
-| `prompt.md` | The system prompt only (or `prompts/` with one file per node) |
-| `tools.md` | Tool descriptions as the model should see them, with review notes |
-| `config-changes.md` | Changes the prompt cannot make: settings and code |
-| `improvements.md` | One entry per Improve run |
+- `runtime.md`: what the model receives, what happens to its reply, who owns each behaviour
+- `audience.md`: call type, languages, who is on the line, and what that changes
+- `design.md`: goal summary and the conversation design
+- `prompt.md`: the system prompt only (or `prompts/` with one file per node)
+- `tools.md`: tool descriptions as the model should see them, with review notes
+- `config-changes.md`: changes the prompt cannot make (settings and code)
+- `improvements.md`: one entry per Improve run
 
 ## Phases
 
@@ -100,4 +93,5 @@ Ask where to keep this agent's files (default `voice-agents/<agent-name>/`):
 - **Phase 5, Write:** [writing-guide.md](writing-guide.md) and [tools-and-config.md](tools-and-config.md)
 - **Phase 6, Review:** [review-checklist.md](review-checklist.md)
 
-Never report the work as finished while an open question remains.
+Never report the work as finished without listing every open question and its
+safe assumption.

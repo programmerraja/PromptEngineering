@@ -46,14 +46,12 @@ trigger is true.
   tokenizer is available).
 
 **Red-flag phrases**
-| Pattern | What it causes |
-| :--- | :--- |
-| "anything that is not X", "unless they refuse" | Default-open rule; any input satisfies it |
-| "proceed immediately", "without delay" | Suppresses clarifying questions, so the agent guesses |
-| "never X" with no replacement | A gap the model fills with something worse |
-| "etc.", "and so on", "similar" | Undefined scope |
-| "naturally", "appropriately", "as needed" | Unmeasurable, untestable |
-| A blank to fill (`___`) | Spoken as an artifact or filled with an invented value |
+- `"anything that is not X"`, `"unless they refuse"`: default-open rule; any input satisfies it.
+- `"proceed immediately"`, `"without delay"`: suppresses clarifying questions, so the agent guesses.
+- `"never X"` with no replacement: a gap the model fills with something worse.
+- `"etc."`, `"and so on"`, `"similar"`: undefined scope.
+- `"naturally"`, `"appropriately"`, `"as needed"`: unmeasurable, untestable.
+- A blank to fill (`___`): spoken as an artifact or filled with an invented value.
 
 **Spoken output**
 - Nothing the agent says contains markdown, lists, tags, or emoji, unless
@@ -86,20 +84,18 @@ trigger is true.
 
 Apply a check only when its trigger is true.
 
-| Trigger | Check |
-| :--- | :--- |
-| The agent has a goal action | It fires only after clear words from the person; a fragment or filler is never enough; what may be said before it is stated |
-| The agent has gates | Each gate has satisfied, not satisfied (this audience's near-misses), ambiguous (never permissive), and attempts, matching design.md |
-| Situations can collide | One precedence order, stated once, matching design.md |
-| Replies can have several parts | Parts combine as design.md says; a request to stop outweighs agreement; settled answers are not re-asked |
-| Pitch call | Says who and why first; needs an explicit yes; objections only within approved facts and limits; a clear no ends the pitch; no claims the user did not approve |
-| Value call that can turn into a pitch | The pitch part never blocks what the caller came for |
-| Noisy or speakerphone audience | Confirms once before acting on mixed or unclear speech |
-| Words speech-to-text gets wrong | A confirmation step where they matter; tool parameters state the written format |
-| Several languages | Gates and replies do not assume English; language switching has one owner |
-| Several prompts | Each node matches the node map; shared rules live once; no node re-asks what an earlier node settled; each handoff stated once; safety and stop requests hold in every node |
-| Mandated wording | Present word for word, on its own, said once |
-| Examples in the prompt | Justified by production calls; short, varied, and marked as illustrations |
+- **Has a goal action**: fires only after clear words from the person; a fragment or filler is never enough; what may be said before it is stated.
+- **Has gates**: each gate has satisfied, not satisfied (this audience's near-misses), ambiguous (never permissive), and attempts, matching design.md.
+- **Situations can collide**: one precedence order, stated once, matching design.md.
+- **Replies can have several parts**: parts combine as design.md says; a request to stop outweighs agreement; settled answers are not re-asked.
+- **Pitch call**: says who and why first; needs an explicit yes; objections only within approved facts and limits; a clear no ends the pitch; no unapproved claims.
+- **Value call that can turn into a pitch**: the pitch part never blocks what the caller came for.
+- **Noisy or speakerphone audience**: confirms once before acting on mixed or unclear speech.
+- **Words speech-to-text gets wrong**: a confirmation step where they matter; tool parameters state the written format.
+- **Several languages**: gates and replies do not assume English; language switching has one owner.
+- **Several prompts**: each node matches the node map; shared rules live once; no node re-asks what an earlier node settled; each handoff stated once; safety and stop requests hold in every node.
+- **Mandated wording**: present word for word, on its own, said once.
+- **Examples in the prompt**: justified by production calls; short, varied, and marked as illustrations.
 
 ## Reviewer brief
 

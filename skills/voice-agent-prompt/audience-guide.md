@@ -22,27 +22,25 @@ outbound (the agent dialled).
 
 **Did the person want this call?**
 
-| | Value: they wanted it | Pitch: they did not ask for it |
-| :--- | :--- | :--- |
-| **Inbound** | Booking, support, order status | Returning a missed sales call ("who is this?") |
-| **Outbound** | Reminder, a callback they requested, delivery update | Sales, lead qualification, collections, surveys |
+- **Inbound + Value** (they wanted it): booking, support, order status.
+- **Inbound + Pitch** (they did not ask for it): returning a missed sales call ("who is this?").
+- **Outbound + Value**: reminder, a callback they requested, delivery update.
+- **Outbound + Pitch**: sales, lead qualification, collections, surveys.
 
-Ask the user which cell applies. A call can move between cells: a booking call
+Ask the user which applies. A call can move between them: a booking call
 that ends with an upsell becomes a pitch for that part. Record where the switch
 happens and treat that part as a pitch.
 
 ### What changes with the call type
 
-| | Value call | Pitch call |
-| :--- | :--- | :--- |
-| **First turn's job** | Find out what they need, fast | Say who is calling and why, and earn the right to continue |
-| **Expected stance** | Cooperative, often impatient | Suspicious, busy, uninterested, sometimes hostile |
-| **Typical failure** | Slow, over-verifies, asks for things it already has | Pushy, ignores "no", sounds like a scam |
-| **Failure that looks like success** | Books the wrong slot because a detail was misheard | A "yes" given to end the call counted as agreement |
-| **Confirmations** | Only for details that matter (names, numbers, times) | The goal gate must be explicit, never inferred from politeness |
-| **Objections** | Rare; usually a problem to solve | Expected; how many to address, and with what facts, is the user's decision |
-| **Stopping** | Ends when the need is met | Ends at a clear "no" or an opt-out; opt-out always wins |
-| **Compliance** | Privacy and verification | Disclosure, opt-out, calling-hours and consent rules (ask the user; never guess the law) |
+- **First turn's job**: Value -> find out what they need, fast. Pitch -> say who is calling and why, and earn the right to continue.
+- **Expected stance**: Value -> cooperative, often impatient. Pitch -> suspicious, busy, uninterested, sometimes hostile.
+- **Typical failure**: Value -> slow, over-verifies, asks for things it already has. Pitch -> pushy, ignores "no", sounds like a scam.
+- **Failure that looks like success**: Value -> books the wrong slot because a detail was misheard. Pitch -> a "yes" given to end the call counted as agreement.
+- **Confirmations**: Value -> only for details that matter (names, numbers, times). Pitch -> the goal gate must be explicit, never inferred from politeness.
+- **Objections**: Value -> rare; usually a problem to solve. Pitch -> expected; how many to address, and with what facts, is the user's decision.
+- **Stopping**: Value -> ends when the need is met. Pitch -> ends at a clear "no" or an opt-out; opt-out always wins.
+- **Compliance**: Value -> privacy and verification. Pitch -> disclosure, opt-out, calling-hours and consent rules (ask the user; never guess the law).
 
 These are typical tendencies, not rules: confirm with the user which hold for
 this audience. They feed the interview triggers, the situations in the
@@ -55,19 +53,17 @@ user why), and record only traits that change something. For each trait, name
 where the consequence goes: **prompt**, **runtime config**, **tool/code**,
 **tools**, **interview question**, or **checklist item**.
 
-| Trait | What to record | Example consequences |
-| :--- | :--- | :--- |
-| **Reason and expectation** | Why they are on the call, what they expect to happen | Value caller expects speed: cut small talk. Pitch target expects nothing: lead with who and why |
-| **Relationship** | New or existing customer, knows the brand or not | Existing customers may expect the agent to know their history; check runtime.md for what context is available |
-| **Trust** | Scam fear, suspicion of automated calls, sensitivity of the topic | Answer "who is this / how did you get my number" truthfully; never ask for sensitive data before the gate |
-| **Environment** | Car, work, street, shop, home with TV, speakerphone, shared phone | Shorter turns; confirm before acting on mixed speech; check runtime.md noise handling |
-| **Others on the line** | Family member, receptionist, colleague, a second speaker in the room | Who counts as the target; gate proof must come from the target |
-| **Language** | See section 3 | See section 3 |
-| **Words speech-to-text gets wrong** | Names, local places, product terms, numbers in the local style | Spell-back or confirm flow for these; speech-to-text vocabulary hints if runtime.md supports them; correct formats in tool parameters |
-| **Age, hearing, accessibility** | Elderly callers, hearing difficulty, unfamiliar with phone systems | One idea per turn, no stacked questions, rephrase rather than repeat; voice speed is config |
-| **Emotional state** | In pain, stressed, grieving, in debt, angry | Acknowledge before asking; distress handling is the user's decision |
-| **Time pressure** | Calling between tasks, at work | Get to the goal early; offer a callback if runtime supports it |
-| **Domain knowledge** | Knows the jargon or not | Plain words; explain terms once if needed |
+- **Reason and expectation**: why they are on the call and what they expect. Example: value caller expects speed (cut small talk); pitch target expects nothing (lead with who and why).
+- **Relationship**: new or existing customer, knows the brand or not. Example: existing customers expect the agent to know their history (check runtime.md for available context).
+- **Trust**: scam fear, suspicion of automated calls, sensitivity of the topic. Example: answer "who is this / how did you get my number" truthfully; never ask for sensitive data before the gate.
+- **Audio environment**: how noisy or chaotic the caller's surroundings are (quiet room vs loud background noise, background voices or TV, speakerphone, shared phone, hands-free). Example: shorter turns, confirm before acting on mixed speech, check runtime.md noise handling.
+- **Others on the line**: family member, receptionist, colleague, or a second speaker in the room. Example: define who counts as the target; gate proof must come from the target.
+- **Language**: see section 3.
+- **Words speech-to-text gets wrong**: names, local places, product terms, numbers in local style. Example: confirm or spell-back flow; speech-to-text vocabulary hints if runtime.md supports them; written formats in tool parameters.
+- **Age, hearing, accessibility**: elderly callers, hearing difficulty, unfamiliar with phone systems. Example: one idea per turn, no stacked questions, rephrase rather than repeat (voice speed is config).
+- **Emotional state**: in pain, stressed, grieving, in debt, angry. Example: acknowledge before asking; distress handling is the user's decision.
+- **Time pressure**: calling between tasks or distracted. Example: get to the goal early; offer a callback if runtime supports it.
+- **Domain knowledge**: knows the jargon or not. Example: plain words; explain terms once if needed.
 
 ## 3. Languages
 
@@ -127,9 +123,7 @@ Approved by: <name, date>   (blank until approved)
 - Per-language lists (near-miss, yes/no/opt-out, spoken forms, misheard words): in design.md
 
 ## Who is on the line
-| Trait | What we know | How common | Source | Status | Consequence | Goes to |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| | | | production / user / guess | confirmed / guess | | prompt / config / code / tools / interview / checklist |
+- **<trait>** (`confirmed | guess`, source: production / user / guess, how common): <what we know> -> consequence: <what changes> (goes to: prompt / config / code / tools / interview / checklist)
 
 ## Not relevant for this agent
 <Traits considered and dropped, with one-line reasons.>

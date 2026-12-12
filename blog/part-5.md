@@ -1,7 +1,7 @@
 ---
 title: "Prompt Engineering From First Principles: The Mechanics They Don't Teach You - Part 5"
 date: 2026-12-06T14:00:00+05:30
-draft: true
+draft: false
 tags:
   - prompt-engineering
   - llm

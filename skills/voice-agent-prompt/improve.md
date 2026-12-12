@@ -64,17 +64,15 @@ Also note, with counts:
 Use the ownership table in runtime.md. For each group, read at
 least one trace if available, and classify:
 
-| Owner | Examples | Fix goes to |
-| :--- | :--- | :--- |
-| Prompt | Wrong decision, wrong order, missing rule for a real situation | prompt.md, through design.md |
-| Tool description | Wrong tool chosen, wrong parameter format | tools.md |
-| Runtime config | Interrupted by noise, cut off a slow speaker, wrong speech speed, wrong language | config-changes.md |
-| Speech-to-text | Misheard names or numbers | config-changes.md, and a confirmation step if needed |
-| Tool or code | Bad tool returns, missing enforcement, timeouts | config-changes.md (code change) |
-| Handoff | Context lost or wrong node | runtime.md node map, then the node prompts or config |
-| Model | Fails the same situation under a correct prompt, repeatedly | config-changes.md (model change) |
-| Audience | The caller was not who we expected | audience.md, then design |
-| Not a failure | Fair decline, wrong number handled correctly | Nothing |
+- **Prompt** (wrong decision, wrong order, missing rule) -> prompt.md, through design.md
+- **Tool description** (wrong tool chosen, wrong parameter format) -> tools.md
+- **Runtime config** (interrupted by noise, cut off a slow speaker, wrong speed or language) -> config-changes.md
+- **Speech-to-text** (misheard names or numbers) -> config-changes.md, and a confirmation step if needed
+- **Tool or code** (bad tool returns, missing enforcement, timeouts) -> config-changes.md (code change)
+- **Handoff** (context lost or wrong node) -> runtime.md node map, then the node prompts or config
+- **Model** (fails the same situation under a correct prompt, repeatedly) -> config-changes.md (model change)
+- **Audience** (caller was not who we expected) -> audience.md, then design
+- **Not a failure** (fair decline, wrong number handled correctly) -> nothing
 
 If no prompt line caused the failure, it is not a prompt failure.
 
@@ -106,7 +104,11 @@ Propose one action per group, and stop for approval:
    make one change per group.
 2. Run Phase 6 from SKILL.md: the mechanical pass, then the fresh judgement
    review on the changed files.
-3. List the situations from each group so the user can re-check them after
+3. Before shipping, save 10 to 20 failing transcripts from Step 3 (plus a few
+   passing calls) as a frozen regression set and replay them—with mocked tool
+   results where needed—to confirm the fix resolves the group without breaking
+   what already worked.
+4. List the situations from each group so the user can re-check them after
    the change goes live.
 
 ## 8. Write the entry in improvements.md, report
@@ -119,8 +121,8 @@ Append one entry per run to the agent's `improvements.md`:
 Sample: <period, number of calls, how chosen>
 Threshold: <frequency threshold for prompt changes>
 
-| Group | Count | Owner | Action |
-| :--- | :--- | :--- | :--- |
+Groups:
+- **<group>** (count: N, owner: <owner>): <action>
 
 Prompt changes: <what changed and why, per group>
 Tool changes: <what changed in tools.md>

@@ -93,6 +93,10 @@ Review notes on the existing version:
 - One home per rule. Usage details for one tool live in its description; the
   prompt says only when the tool fits in the call. Do not repeat the
   description in the prompt.
+- Keep conversational steering and worked dialogue examples out of tool
+  descriptions (for example "after showing results, always ask the caller
+  if they want..."). A tool description is a contract about functionality, not
+  a channel for conversation rules.
 - Write formats as examples the model can copy, not as prose.
 - If the platform limits description length or does not let you edit a
   built-in tool, note it and put the minimum in the prompt instead.
@@ -117,11 +121,12 @@ Review notes on the existing version:
 ```markdown
 # Config and code changes: <agent name>
 
-| # | Behaviour wanted | Why the prompt can't do it | Change | Where (setting, file, or tool) | Source | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | | | | | runtime.md / doc URL / file:line | proposed / applied / rejected |
-
-Prompt lines to delete once applied: <per row, if any>
+- **<behaviour wanted>** (`proposed | applied | rejected`)
+  - Why the prompt can't do it:
+  - Change:
+  - Where (setting, file, or tool):
+  - Source: <runtime.md / doc URL / file:line>
+  - Prompt lines to delete once applied: <if any>
 
 ## First message
 <Proposed text, if the runtime owns the greeting. Plain speakable prose.>

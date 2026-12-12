@@ -1,7 +1,7 @@
 ---
 title: "Prompt Engineering From First Principles: The Mechanics They Don't Teach You - Part 4"
 date: 2026-12-06T12:00:00+05:30
-draft: true
+draft: false
 tags:
   - prompt-engineering
   - llm
@@ -18,8 +18,6 @@ That's fine for a prototype. In production, tokens are money and latency. This p
 2. **Automation:** how to stop tuning prompts by hand, using DSPy.
 
 > **A note on numbers.** Model prices change every few months, and any dollar figure I put here would be out of date soon. So the cost examples use **relative units** (a small model costs 1 unit, a large one costs 20). Plug in your provider's current prices. Where I quote a result from a paper, I link the paper.
-
----
 
 ## First: You Can't Optimize What You Don't Measure
 
@@ -44,7 +42,7 @@ One mental shift helps before you start cutting: **measure cost per completed ta
 
 ### Technique 1: Prompt caching (provider side)
 
-Many providers can **cache the processed prefix of your prompt**. If the beginning of your prompt is identical across requests, the repeated part is billed at a discount, and providers often advertise lower latency too. Measure that second claim yourself. When I measured it on a production voice agent, about 98% of requests hit the cache and the first reply was still only about 70 ms faster at the median (1,163 ms vs 1,235 ms), because the reply itself is generated fresh on every call. A cache hit means the model doesn't re-read the prompt. It doesn't skip generating the answer. <!-- TODO(boopathi): link your Sherlock prewarm post here. --> Details differ by provider (minimum prefix length, how long entries live, whether you mark cache points explicitly or it's automatic), so read your provider's docs.
+Many providers can **cache the processed prefix of your prompt**. If the beginning of your prompt is identical across requests, the repeated part is billed at a discount, and providers often advertise lower latency too. Measure that second claim yourself. When I measured it on a production voice agent, about 98% of requests hit the cache and the first reply was still only about 70 ms faster at the median (1,163 ms vs 1,235 ms), because the reply itself is generated fresh on every call. A cache hit means the model doesn't re-read the prompt. It doesn't skip generating the answer. Details differ by provider (minimum prefix length, how long entries live, whether you mark cache points explicitly or it's automatic), so read your provider's docs.
 
 The part that's yours to control is **prompt layout**:
 
@@ -58,7 +56,9 @@ Put everything that doesn't change **first** and everything that does **last**. 
 There are a few subtle ways prompt caching can quietly go wrong in production:
 
 - **Writes cost more than normal input.** Caching isn't free to set up. On Anthropic's API, for instance, writing to a 5-minute cache costs 1.25× normal input (and 2× for a 1-hour cache), while reading from it is a small fraction of the input price. That means a 5-minute cache breaks even after two requests, and a 1-hour cache needs at least three. If your prompt ends with unique per-request data (like a user's question or freshly retrieved rows) and you cache the whole thing, you pay the write premium on bytes that will never be read again. Mark the end of the *shared* part instead—and if the start of your prompt changes on every call, leave caching off.
+
 - **Silent cache-breakers.** When a cache breaks, nothing throws an error—your requests still succeed, and your bill just quietly climbs. Common causes are `datetime.now()` or a request ID inside the system prompt, JSON keys serialized in a different order, or a tool list that changes per user. Because providers typically process `tools`, then `system`, then `messages`, changing a single tool invalidates everything after it. Changing thinking or effort settings mid-conversation does the same to the message cache.
+
 - **Check the usage logs, not just the code.** In a healthy multi-turn loop, cache reads should cover almost all of the prior conversation and cache writes should be roughly one new turn. One gotcha when reading logs: `input_tokens` often reports only the *uncached* tail, so the real prompt size is uncached input + cache writes + cache reads.
 
 This also fits what we saw in Part 3 about placement: instructions at the start, the question at the end.
@@ -92,8 +92,11 @@ How often it hits depends entirely on your traffic. Measure your repeat rate bef
 The cheapest token is the one you don't send. That said, once your prefix is cached, **what really drives the bill isn't prompt length—it's the extra actions your prompt triggers.**
 
 - **Look for lines that cause extra work, not just extra words.** A few extra sentences in a cached system prompt are nearly free. An instruction that makes the model run an extra tool call is not. In Anthropic's published cost breakdowns, a single extra tool round added roughly a third to per-case cost; a line saying "verify twice" added about 48% through duplicate lookups, and "be maximally thorough" added about 39% through unneeded tool calls.
+
 - **Shape the output in the prompt, not with `max_tokens`.** Ask for the exact format you want (a label, JSON with named fields, or a short example) and use [Chain of Draft](./part-3.md) instead of full CoT where it holds up. It's tempting to lower `max_tokens` to force shorter answers, but `max_tokens` is a **safety backstop, not a length dial**—the model never sees it, so hitting it just cuts the response off mid-thought. In Anthropic's coding runs, tight caps cut off a large share of attempts and didn't improve cost per solved task. Keep `max_tokens` high enough that normal runs never hit it.
+
 - **Don't send what the model doesn't need.** Retrieve three relevant passages, not thirty, and downscale images to the resolution the task actually needs.
+
 - **Be careful with clearing history in long loops.** Deleting old tool results mid-session feels like it should save money, but it rewrites the cached prefix—in Anthropic's published test, clearing old results actually cost more than it saved. It's useful when you're running out of context window, not as a cost lever. Summarizing and continuing (compaction) only paid off on genuinely long sessions (cutting roughly a third off the bill there, and saving nothing on short ones).
 
 #### Automatic compression: LLMLingua

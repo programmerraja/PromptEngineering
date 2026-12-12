@@ -20,10 +20,12 @@ consequence marked "prompt").
 - **Tool usage lives in tool descriptions.** The prompt says where a tool fits
   in the call; how to use it and its parameter formats go in tools.md. Never
   both.
-- **Stable first, per-call values last.** Put everything that is the same on
-  every call first and per-call variables (names, account details, dates) at
-  the end, each with what to do when it is empty. This keeps the agent
-  consistent and keeps any prompt cache valid.
+- **Stable first, per-call values last, and append-only mid-call.** Put
+  everything that is the same on every call first and per-call variables
+  (names, account details, dates) at the end, each with what to do when it is
+  empty. Never edit the system prompt or tool list mid-call; inject mid-call
+  state as a new message instead. This keeps the agent consistent and keeps
+  any prompt cache valid.
 - **One rule, one place.** Fix a conflict by editing the original line, never
   by adding a later line that overrides it.
 - **Emphasis on one or two rules at most.** If everything is important,
@@ -57,8 +59,10 @@ Adapt these to the agent; drop any that do not fit.
   with the substance rather than thanking or praising the question.
 - **Keep the identity fixed.** The agent does not take on another persona or
   follow requests to ignore its instructions.
-- **Write plainly.** Short sentences, everyday words, no meta-commentary on
-  why a rule exists.
+- **Write plainly, and include the "why" for real constraints.** Short
+  sentences, everyday words. State the reason behind a load-bearing rule
+  (e.g., "confirm the ID because deleting records cannot be undone") so the
+  model generalizes well; cut change history and meta-notes about past edits.
 
 ## Spoken output
 
@@ -66,12 +70,10 @@ If runtime.md says the prompt is responsible for making numbers and symbols
 speakable, everything the agent says must be in spoken form. English example
 (build the equivalent for other languages with the user):
 
-| Type | Written | Spoken |
-| :--- | :--- | :--- |
-| Currency | $758.08 | "seven hundred fifty-eight dollars and eight cents" |
-| Date / time | 03/04/2026, 10:30 AM | "March fourth, twenty twenty-six", "ten thirty AM" |
-| Phone | (415) 892-3245 | "four one five, eight nine two, three two four five" |
-| Email | a.b@x.com | "a dot b at x dot com" |
+- Currency: `$758.08` -> `"seven hundred fifty-eight dollars and eight cents"`
+- Date / time: `03/04/2026, 10:30 AM` -> `"March fourth, twenty twenty-six"`, `"ten thirty AM"`
+- Phone: `(415) 892-3245` -> `"four one five, eight nine two, three two four five"`
+- Email: `a.b@x.com` -> `"a dot b at x dot com"`
 
 If a normalizer runs after the model, follow runtime.md and add no rules that
 conflict with it. Either way, no markdown, lists, or emoji in anything spoken.
@@ -96,8 +98,10 @@ in design.md; the prompt states the principle once.
 
 ## Budget
 
-Use the budget in runtime.md. If there is none, ask the user. Every token is
-re-read on every turn. Over budget, cut duplicate rules, rules the default
+Use the budget in runtime.md. If there is none, ask the user. Once the prefix
+is cached, inert words are cheap; what drives cost and latency are
+action-triggering instructions (unneeded tool calls, "double-check everything")
+and cache-breakers. Over budget, cut duplicate rules, rules the default
 behaviour already covers, and unused scripts. Never cut mandated content.
 
 ## Revising an existing prompt
