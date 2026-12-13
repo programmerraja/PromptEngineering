@@ -17,9 +17,9 @@ For each tool collected in Phase 0, check:
 - **Parameter formats.** Does each parameter that needs a written format
   (email, phone, date, ID) say so, with an example? The transcript holds the
   spoken form ("john at gmail dot com"), and the model copies what it sees.
-- **Return values.** Does the model get something it can act on for success,
-  failure, timeout, and empty results? Raw stack traces, internal codes, and
-  long JSON blobs end up spoken or misread.
+- **Return values.** See "What the tool returns" below. The result must be
+  only what the model needs, already decided and formatted. Raw payloads,
+  extra records, and internal fields do not belong in it.
 - **Scope.** Does the description say who or what is on the other end, and
   what it cannot do, so the agent never offers it outside its scope?
 - **Overlap.** Do two tools do nearly the same thing with no rule for
@@ -46,26 +46,33 @@ Read the prompt and every tool description side by side:
   all to one place: usage to the description, where the tool fits in the call
   to the prompt.
 
-### Push deterministic work to code
+### What the tool returns
 
-If the prompt or a tool forces the model to do work code could do exactly,
-propose the code change. Signs:
+Read the real result the model receives on success, failure, timeout, and
+empty. Code decides; the model speaks and chooses the next step. The result
+is valid only when all of these hold:
 
-- A tool returns much more than the model needs, and the prompt tells the
-  model to pick out the right item (for example the whole order history, when
-  the agent needs the latest unpaid order). The tool should take the criteria
-  and return only the match.
-- The prompt asks the model to calculate (dates such as "next Tuesday", due
-  dates, totals, eligibility thresholds). Code should calculate and pass the
-  result in, or the tool should accept the raw input.
-- The prompt asks the model to check a rule (an amount within a limit, a slot
-  still free). The tool should enforce it and return a clear error.
-- The prompt asks the model to keep count or remember state (failed attempts,
-  which details are collected, what an earlier node settled). Code should
-  track it and give the model the current state.
+- **Only the fields this turn needs.** No extra records, no unused fields, no
+  internal ids, no fields the caller must not hear. If the model must not say
+  it, the tool must not send it.
+- **Already decided.** Filtering, matching, calculating, checking a limit, and
+  counting attempts happen in code. The result is the outcome, not the pile
+  the model is told to search. A prompt line that says "find the right item
+  in the result" is a code change.
+- **Already formatted.** Values the caller will hear are in spoken form.
+  Values a later tool needs are in the format that tool expects. No raw
+  payload, no stack trace, no internal code, no blob the model has to parse.
+- **A line, when the words depend on this result.** Return a short status the
+  model can branch on, plus `say`: the caller-facing line, in the call's
+  language, safe to speak. The prompt keeps one rule for every tool: speak
+  `say` and do not add to it. That replaces a recovery paragraph per outcome.
+  The tool owns which attempt this is, so the line can change when retries
+  run out. If the runtime can speak `say` itself, prefer that when nothing
+  else in the turn needs a reply. If you cannot change the result (a built-in
+  platform tool), the line stays in the prompt, and say so here.
 
-Each one goes into config-changes.md as a code change, with the prompt lines
-that can be deleted once it is done.
+Each miss goes into config-changes.md as a code change, with the prompt lines
+it deletes.
 
 ### Template
 
@@ -80,8 +87,8 @@ Parameters:
     for example <example>. <How to get it from the caller if it arrives in
     spoken form.>
 Returns (what the model sees):
-  - success: <shape, short>
-  - failure / timeout / empty: <message the model can act on>
+  - success: <status, plus say: the caller line, when the words depend on this result>
+  - failure / timeout / empty: <status, plus say: the caller line. No raw errors>
 Enforced by the tool, not the prompt: <rules, or "none">
 
 Review notes on the existing version:
@@ -93,10 +100,9 @@ Review notes on the existing version:
 - One home per rule. Usage details for one tool live in its description; the
   prompt says only when the tool fits in the call. Do not repeat the
   description in the prompt.
-- Keep conversational steering and worked dialogue examples out of tool
-  descriptions (for example "after showing results, always ask the caller
-  if they want..."). A tool description is a contract about functionality, not
-  a channel for conversation rules.
+- Keep conversational steering and worked dialogue out of tool descriptions.
+  A tool description is a contract about what the tool does, not a channel
+  for conversation rules.
 - Write formats as examples the model can copy, not as prose.
 - If the platform limits description length or does not let you edit a
   built-in tool, note it and put the minimum in the prompt instead.

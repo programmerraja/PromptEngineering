@@ -32,7 +32,9 @@ already does, and fit a generic caller instead of the real one.
    or code. Write each rule in exactly one place.
 4. **Deterministic work belongs in code.** Filtering, matching, calculating,
    validating, and keeping track of state are done reliably by code and
-   unreliably by a model. Propose a code change instead of a prompt rule.
+   unreliably by a model. When the words to speak depend on a result only the
+   tool knows, the tool returns that line and the prompt keeps one rule: say
+   it. Propose a code change instead of a prompt rule.
 5. **Derive from this agent, never from defaults.** Situations, rules, edge
    cases, and question lists come from this agent's goal and audience. Add
    nothing because "agents usually need it."

@@ -16,7 +16,9 @@ consequence marked "prompt").
 - **Never repeat a line the runtime speaks**, and never contradict text it
   injects.
 - **No deterministic work.** Do not ask the model to filter, match, calculate,
-  validate, or keep count. See tools-and-config.md.
+  validate, keep count, or pick a field out of a tool result. The result
+  arrives already decided. If it includes a line to speak, the prompt says to
+  speak it and not add to it, once for every tool. See tools-and-config.md.
 - **Tool usage lives in tool descriptions.** The prompt says where a tool fits
   in the call; how to use it and its parameter formats go in tools.md. Never
   both.

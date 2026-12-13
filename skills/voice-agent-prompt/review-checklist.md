@@ -62,9 +62,12 @@ trigger is true.
 
 ## Universal checks: judgement
 
-- **Code over model.** Nothing asks the model to filter, match, calculate,
-  validate, or keep count when code could (see tools-and-config.md). Each case
-  is in config-changes.md.
+- **Code over model.** For each tool, the result is only the fields this turn
+  needs, already filtered, matched, calculated, and formatted (see
+  tools-and-config.md). Nothing asks the model to search the payload or choose
+  words the result already decided. Each miss is a code change in
+  config-changes.md. Where a result includes a line to speak, the prompt has
+  one rule to say it and not add to it.
 - **Prompt vs tools.** No tool usage repeated in the prompt, no conflict
   between the prompt and a tool description, no rule split across both.
 - **Tools.** Every tool has a defined outcome for failure, timeout, and empty
