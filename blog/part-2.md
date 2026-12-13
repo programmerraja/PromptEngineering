@@ -101,6 +101,8 @@ Prompting works when you convert vague labels into explicit token patterns.
 
 ## Structure is Semantics
 
+![Lost in the Middle attention U-curve](../assets/diagrams/fig-2-1-lost-in-middle.svg)
+
 One of the biggest misconceptions is that formatting (headers, whitespace, brackets) is just for human readability.
 
 For an LLM, **structure is a signal.**

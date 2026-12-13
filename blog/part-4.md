@@ -28,6 +28,8 @@ So before optimizing cost, have at least a small set of real inputs with known g
 
 ## Section A: Cost and Efficiency
 
+![Prompt caching prefix hit versus prefix miss](../assets/diagrams/fig-4-1-prompt-caching.svg)
+
 ### Step 0: See where the tokens go
 
 Per request, you pay for:
@@ -202,6 +204,8 @@ It pays off when volume is high, the task is narrow, and requirements are stable
 
 
 ## Section B: Automation With DSPy
+
+![The DSPy automated prompt optimization loop](../assets/diagrams/fig-4-2-dspy-loop.svg)
 
 ### The problem
 

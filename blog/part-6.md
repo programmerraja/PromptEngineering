@@ -107,6 +107,8 @@ For longer-running agents the same idea has a name: **context engineering**, dec
 
 ## Prompt, Config, or Code: Which Layer Owns the Fix?
 
+![Three-layer stack: Prompt, Context, and Harness](../assets/diagrams/fig-6-1-three-layers.svg)
+
 The most useful question before changing a prompt is: **is this a prompt problem at all?** Every behavior is controlled by one of three layers:
 
 - **Prompt:** what the model says and decides.

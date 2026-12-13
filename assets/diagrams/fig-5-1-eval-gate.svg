@@ -1,0 +1,40 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-tier evaluation pipeline: code checks before LLM judge">
+  <rect width="640" height="190" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="20" y="26" fill="#B07D4F" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">FIGURE 5.1 · THE TWO-TIER EVAL GATE</text>
+
+  <!-- Golden Set -->
+  <rect x="20" y="56" width="110" height="66" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="75" y="83" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" text-anchor="middle">Golden Set</text>
+  <text x="75" y="100" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Real cases +</text>
+  <text x="75" y="112" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">edge cases</text>
+
+  <line x1="130" y1="89" x2="152" y2="89" stroke="#94A3B8" stroke-width="1.3"/>
+  <polygon points="150,85 158,89 150,93" fill="#94A3B8"/>
+
+  <!-- Tier 1: Code Checks -->
+  <rect x="158" y="48" width="146" height="82" rx="4" fill="#0F172A"/>
+  <text x="231" y="68" fill="#D4A373" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1" text-anchor="middle">TIER 1 · RUN FIRST</text>
+  <text x="231" y="88" fill="#FFFFFF" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">Code Checks</text>
+  <text x="231" y="105" fill="#CBD5E1" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">JSON, length, regex,</text>
+  <text x="231" y="118" fill="#CBD5E1" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">tool args · $0 · fast</text>
+
+  <line x1="304" y1="89" x2="326" y2="89" stroke="#94A3B8" stroke-width="1.3"/>
+  <polygon points="324,85 332,89 324,93" fill="#94A3B8"/>
+
+  <!-- Tier 2: LLM Judge -->
+  <rect x="332" y="48" width="146" height="82" rx="4" fill="#FEF3C7" stroke="#B07D4F" stroke-width="1.2"/>
+  <text x="405" y="68" fill="#92400E" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1" text-anchor="middle">TIER 2 · NUANCE</text>
+  <text x="405" y="88" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">LLM-as-Judge</text>
+  <text x="405" y="105" fill="#475569" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Tone, faithfulness,</text>
+  <text x="405" y="118" fill="#475569" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">calibrated rubric</text>
+
+  <line x1="478" y1="89" x2="500" y2="89" stroke="#94A3B8" stroke-width="1.3"/>
+  <polygon points="498,85 506,89 498,93" fill="#94A3B8"/>
+
+  <!-- Ship / Revert -->
+  <rect x="506" y="56" width="114" height="66" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="563" y="82" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" text-anchor="middle">Diff vs. Base</text>
+  <text x="563" y="100" fill="#15803D" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" text-anchor="middle">Ship or Revert</text>
+
+  <text x="20" y="166" fill="#475569" font-family="-apple-system, sans-serif" font-size="9.5">Use deterministic code checks for everything objective; reserve LLM-as-judge for genuine nuance.</text>
+</svg>

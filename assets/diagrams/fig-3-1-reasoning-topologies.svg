@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Direct, Chain of Thought, ReAct, and Tree of Thoughts">
+  <rect width="640" height="225" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="20" y="26" fill="#B07D4F" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">FIGURE 3.1 · FOUR REASONING TOPOLOGIES</text>
+
+  <!-- 1. Direct -->
+  <rect x="20" y="42" width="138" height="164" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="89" y="61" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">Direct Pass</text>
+  <rect x="64" y="78" width="50" height="24" rx="3" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="89" y="94" fill="#0F172A" font-family="Menlo, monospace" font-size="9.5" text-anchor="middle">Input</text>
+  <line x1="89" y1="102" x2="89" y2="142" stroke="#64748B" stroke-width="1.3"/>
+  <polygon points="85,140 89,148 93,140" fill="#64748B"/>
+  <rect x="60" y="148" width="58" height="24" rx="3" fill="#0F172A"/>
+  <text x="89" y="164" fill="#FFFFFF" font-family="Menlo, monospace" font-size="9.5" text-anchor="middle">Answer</text>
+  <text x="89" y="194" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Fast, single step</text>
+
+  <!-- 2. CoT / CoD -->
+  <rect x="172" y="42" width="138" height="164" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="241" y="61" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">CoT / CoD</text>
+  <rect x="216" y="72" width="50" height="20" rx="3" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="241" y="86" fill="#0F172A" font-family="Menlo, monospace" font-size="9" text-anchor="middle">Input</text>
+  <line x1="241" y1="92" x2="241" y2="104" stroke="#64748B" stroke-width="1.2"/>
+  <rect x="206" y="104" width="70" height="18" rx="3" fill="#FEF3C7" stroke="#D4A373"/>
+  <text x="241" y="116" fill="#0F172A" font-family="Menlo, monospace" font-size="8.5" text-anchor="middle">Step 1 → 2</text>
+  <line x1="241" y1="122" x2="241" y2="146" stroke="#64748B" stroke-width="1.2"/>
+  <polygon points="237,144 241,150 245,144" fill="#64748B"/>
+  <rect x="212" y="150" width="58" height="22" rx="3" fill="#0F172A"/>
+  <text x="241" y="165" fill="#FFFFFF" font-family="Menlo, monospace" font-size="9" text-anchor="middle">Answer</text>
+  <text x="241" y="194" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Linear scratchpad</text>
+
+  <!-- 3. ReAct -->
+  <rect x="324" y="42" width="138" height="164" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="393" y="61" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">ReAct Loop</text>
+  <rect x="358" y="74" width="70" height="20" rx="3" fill="#FEF3C7" stroke="#D4A373"/>
+  <text x="393" y="88" fill="#0F172A" font-family="Menlo, monospace" font-size="8.5" text-anchor="middle">Thought</text>
+  <line x1="393" y1="94" x2="393" y2="106" stroke="#64748B" stroke-width="1.2"/>
+  <rect x="358" y="106" width="70" height="20" rx="3" fill="#DBEAFE" stroke="#60A5FA"/>
+  <text x="393" y="120" fill="#0F172A" font-family="Menlo, monospace" font-size="8.5" text-anchor="middle">Tool Call</text>
+  <line x1="393" y1="126" x2="393" y2="138" stroke="#64748B" stroke-width="1.2"/>
+  <rect x="358" y="138" width="70" height="20" rx="3" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="393" y="152" fill="#0F172A" font-family="Menlo, monospace" font-size="8.5" text-anchor="middle">Observe</text>
+  <path d="M 428 148 C 446 148, 446 84, 428 84" fill="none" stroke="#B07D4F" stroke-width="1.3" stroke-dasharray="3,2"/>
+  <polygon points="432,81 426,84 432,87" fill="#B07D4F"/>
+  <text x="393" y="194" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Grounded in tools</text>
+
+  <!-- 4. Tree of Thoughts -->
+  <rect x="476" y="42" width="144" height="164" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="548" y="61" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">Tree of Thoughts</text>
+  <circle cx="548" cy="84" r="9" fill="#F1F5F9" stroke="#64748B"/>
+  <line x1="542" y1="92" x2="514" y2="116" stroke="#94A3B8" stroke-width="1.2"/>
+  <line x1="548" y1="93" x2="548" y2="116" stroke="#0F172A" stroke-width="1.5"/>
+  <line x1="554" y1="92" x2="582" y2="116" stroke="#94A3B8" stroke-width="1.2"/>
+  <circle cx="514" cy="124" r="8" fill="#FEE2E2" stroke="#EF4444"/>
+  <circle cx="548" cy="124" r="8" fill="#FEF3C7" stroke="#B07D4F"/>
+  <circle cx="582" cy="124" r="8" fill="#FEE2E2" stroke="#EF4444"/>
+  <line x1="548" y1="132" x2="548" y2="152" stroke="#0F172A" stroke-width="1.5"/>
+  <rect x="520" y="152" width="56" height="20" rx="3" fill="#0F172A"/>
+  <text x="548" y="166" fill="#FFFFFF" font-family="Menlo, monospace" font-size="8.5" text-anchor="middle">Best</text>
+  <text x="548" y="194" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Branch &amp; prune</text>
+</svg>

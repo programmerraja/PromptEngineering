@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-layer stack: Prompt, Context, and Harness">
+  <rect width="640" height="215" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="20" y="26" fill="#B07D4F" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">FIGURE 6.1 · WHICH LAYER OWNS THE FIX?</text>
+
+  <!-- Layer 1: Prompt -->
+  <rect x="20" y="42" width="600" height="44" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="20" y="42" width="130" height="44" rx="4" fill="#FEF3C7" stroke="#D4A373" stroke-width="1.2"/>
+  <text x="85" y="68" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">1. PROMPT</text>
+  <text x="166" y="61" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">Role, tone, conversation flow, spoken phrasing</text>
+  <text x="166" y="76" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.8">Fix here when the model has the right facts but says them the wrong way.</text>
+
+  <!-- Layer 2: Context -->
+  <rect x="20" y="96" width="600" height="44" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="20" y="96" width="130" height="44" rx="4" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="85" y="122" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">2. CONTEXT</text>
+  <text x="166" y="115" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">Current date, user state, retrieved docs, clean tool returns</text>
+  <text x="166" y="130" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.8">Fix here when the model guesses because the needed fact wasn't in the window.</text>
+
+  <!-- Layer 3: Harness / Code -->
+  <rect x="20" y="150" width="600" height="44" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="20" y="150" width="130" height="44" rx="4" fill="#0F172A"/>
+  <text x="85" y="176" fill="#FFFFFF" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">3. HARNESS</text>
+  <text x="166" y="169" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">check_slots / book_visit validation, hard gates, STT/TTS config</text>
+  <text x="166" y="184" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.8">Fix here when a rule must hold 100% of the time — never trust a prompt alone.</text>
+</svg>

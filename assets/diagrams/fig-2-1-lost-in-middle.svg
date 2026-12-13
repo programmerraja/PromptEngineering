@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lost in the Middle attention U-curve">
+  <rect width="640" height="215" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="20" y="26" fill="#B07D4F" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">FIGURE 2.1 · LOST IN THE MIDDLE (ATTENTION BY POSITION)</text>
+
+  <!-- Axes -->
+  <line x1="68" y1="48" x2="68" y2="164" stroke="#94A3B8" stroke-width="1.2"/>
+  <line x1="68" y1="164" x2="604" y2="164" stroke="#94A3B8" stroke-width="1.2"/>
+
+  <!-- Y-axis labels -->
+  <text x="58" y="56" fill="#64748B" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">High</text>
+  <text x="58" y="164" fill="#64748B" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">Low</text>
+  <text x="24" y="110" fill="#475569" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600" text-anchor="middle" transform="rotate(-90 24 110)">Recall / Obedience</text>
+
+  <!-- Highlight middle danger zone -->
+  <rect x="210" y="48" width="250" height="116" fill="#FEF3C7" opacity="0.45"/>
+  <text x="335" y="66" fill="#92400E" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" text-anchor="middle">MIDDLE OF CONTEXT: QUIETLY DROPPED</text>
+
+  <!-- U-curve -->
+  <path d="M 86 64 C 150 66, 200 142, 335 144 C 470 142, 520 74, 586 68" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+
+  <!-- Key points -->
+  <circle cx="86" cy="64" r="4.5" fill="#B07D4F"/>
+  <circle cx="335" cy="144" r="4.5" fill="#DC2626"/>
+  <circle cx="586" cy="68" r="4.5" fill="#B07D4F"/>
+
+  <!-- X-axis labels -->
+  <text x="112" y="182" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">Start of Prompt</text>
+  <text x="112" y="196" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">System rules &amp; role</text>
+
+  <text x="335" y="182" fill="#92400E" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">Middle</text>
+  <text x="335" y="196" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Long docs &amp; buried rules</text>
+
+  <text x="560" y="182" fill="#0F172A" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">End of Prompt</text>
+  <text x="560" y="196" fill="#64748B" font-family="-apple-system, sans-serif" font-size="8.5" text-anchor="middle">Task &amp; output format</text>
+</svg>

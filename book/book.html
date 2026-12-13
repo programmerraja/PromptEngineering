@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Prompt Engineering From First Principles — K. Boopathi</title>
+  <style>
+    /* 6 x 9 in trade book format */
+    @page {
+      size: 6in 9in;
+      margin: 0.62in 0.56in 0.65in 0.56in;
+      @top-center {
+        content: "PROMPT ENGINEERING FROM FIRST PRINCIPLES";
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+        font-size: 7pt;
+        letter-spacing: 0.12em;
+        color: #94A3B8;
+      }
+      @bottom-center {
+        content: counter(page);
+        font-family: "Charter", "Iowan Old Style", Georgia, serif;
+        font-size: 9pt;
+        color: #64748B;
+      }
+    }
+
+    @page cover {
+      size: 6in 9in;
+      margin: 0;
+      @top-center { content: none; }
+      @bottom-center { content: none; }
+    }
+
+    @page :first {
+      margin: 0;
+      @top-center { content: none; }
+      @bottom-center { content: none; }
+    }
+
+    @page frontmatter {
+      @top-center { content: none; }
+      @bottom-center { content: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #1E293B;
+      font-family: "Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      font-size: 10pt;
+      line-height: 1.56;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= COVER PAGE ================= */
+    .cover {
+      page: cover;
+      width: 100%;
+      height: 100vh;
+      background: linear-gradient(160deg, #0B1324 0%, #131F38 55%, #0F172A 100%);
+      color: #F8FAFC;
+      padding: 0.85in 0.8in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .cover-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14pt;
+    }
+
+    .cover-kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 7.5pt;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #D4A373;
+    }
+
+    .cover-rule {
+      width: 44pt;
+      height: 1.5pt;
+      background: #D4A373;
+    }
+
+    .cover-title {
+      font-family: "Charter", "Iowan Old Style", Georgia, serif;
+      font-size: 31pt;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      margin: 8pt 0 0 0;
+      color: #FFFFFF;
+    }
+
+    .cover-subtitle {
+      font-family: "Charter", "Iowan Old Style", Georgia, serif;
+      font-size: 13pt;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.4;
+      color: #CBD5E1;
+      margin: 8pt 0 0 0;
+      max-width: 3.9in;
+    }
+
+    .cover-art {
+      margin: 18pt 0;
+    }
+
+    .cover-bottom {
+      border-top: 0.75pt solid rgba(148, 163, 184, 0.3);
+      padding-top: 14pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .cover-author {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 11pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #F8FAFC;
+    }
+
+    .cover-edition {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 7.5pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #94A3B8;
+    }
+
+    /* ================= FRONTMATTER ================= */
+    .front-page {
+      page: frontmatter;
+      page-break-after: always;
+      min-height: 7.2in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .title-block {
+      margin-top: 1.2in;
+    }
+
+    .title-block h1 {
+      font-size: 22pt;
+      line-height: 1.18;
+      margin: 0 0 8pt 0;
+      color: #0F172A;
+    }
+
+    .title-block .subtitle {
+      font-size: 12pt;
+      font-style: italic;
+      color: #475569;
+      margin: 0 0 24pt 0;
+    }
+
+    .title-block .author {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 9.5pt;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #0F172A;
+    }
+
+    .colophon {
+      font-size: 8.2pt;
+      line-height: 1.55;
+      color: #64748B;
+      border-top: 0.5pt solid #CBD5E1;
+      padding-top: 12pt;
+    }
+
+    .colophon p {
+      margin: 0 0 6pt 0;
+    }
+
+    /* ================= TOC ================= */
+    .toc-page {
+      page: frontmatter;
+      page-break-after: always;
+    }
+
+    .toc-heading {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #B07D4F;
+      margin: 0 0 6pt 0;
+    }
+
+    .toc-title-main {
+      font-size: 20pt;
+      margin: 0 0 20pt 0;
+      color: #0F172A;
+      border-bottom: 1pt solid #0F172A;
+      padding-bottom: 8pt;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin: 0 0 14pt 0;
+      padding-bottom: 12pt;
+      border-bottom: 0.5pt solid #E2E8F0;
+    }
+
+    .toc-item:last-child {
+      border-bottom: none;
+    }
+
+    .toc-item a {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      gap: 14pt;
+      align-items: baseline;
+    }
+
+    .toc-num {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 9pt;
+      font-weight: 700;
+      color: #B07D4F;
+      min-width: 20pt;
+    }
+
+    .toc-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2pt;
+    }
+
+    .toc-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .toc-desc {
+      font-size: 8.8pt;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    /* ================= CHAPTERS ================= */
+    .chapter {
+      page-break-before: always;
+    }
+
+    .chapter-header {
+      margin-bottom: 22pt;
+      padding-bottom: 14pt;
+      border-bottom: 0.75pt solid #CBD5E1;
+    }
+
+    .chapter-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #B07D4F;
+      margin-bottom: 8pt;
+    }
+
+    .chapter-rule {
+      width: 28pt;
+      height: 1.5pt;
+      background: #0F172A;
+      margin-bottom: 10pt;
+    }
+
+    .chapter-title {
+      font-size: 20pt;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: #0F172A;
+      margin: 0 0 8pt 0;
+    }
+
+    .chapter-lead {
+      font-size: 10.2pt;
+      font-style: italic;
+      color: #475569;
+      margin: 0;
+    }
+
+    /* ================= TYPOGRAPHY ================= */
+    .chapter-body h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 20pt 0 7pt 0;
+      padding-bottom: 3pt;
+      border-bottom: 0.5pt solid #E2E8F0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .chapter-body h3 {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1E293B;
+      margin: 15pt 0 5pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .chapter-body h4 {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #334155;
+      margin: 12pt 0 4pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .chapter-body p {
+      margin: 0 0 8.5pt 0;
+      text-align: left;
+      orphans: 3;
+      widows: 3;
+    }
+
+    .chapter-body p.keep-with-next {
+      break-after: avoid;
+      page-break-after: avoid;
+      margin-bottom: 4pt;
+    }
+
+    .chapter-body ul, .chapter-body ol {
+      margin: 0 0 9pt 0;
+      padding-left: 16pt;
+    }
+
+    .chapter-body li {
+      margin-bottom: 3.5pt;
+    }
+
+    .chapter-body a {
+      color: #1D4ED8;
+      text-decoration: none;
+      border-bottom: 0.5pt solid rgba(29, 78, 216, 0.35);
+    }
+
+    .chapter-body hr {
+      border: none;
+      border-top: 0.5pt solid #CBD5E1;
+      margin: 16pt 0;
+    }
+
+    .chapter-body blockquote {
+      margin: 10pt 0 12pt 0;
+      padding: 8pt 12pt;
+      border-left: 2.5pt solid #B07D4F;
+      background: #F8FAFC;
+      color: #334155;
+      font-style: italic;
+      break-inside: avoid;
+    }
+
+    .chapter-body blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ================= CODE ================= */
+    .chapter-body code {
+      font-family: "Menlo", "SF Mono", "JetBrains Mono", monospace;
+      font-size: 8.2pt;
+      background: #F1F5F9;
+      color: #0F172A;
+      padding: 1pt 3pt;
+      border-radius: 2pt;
+    }
+
+    .chapter-body pre {
+      margin: 9pt 0 11pt 0;
+      padding: 9pt 11pt;
+      background: #F8FAFC;
+      border: 0.5pt solid #E2E8F0;
+      border-left: 2.5pt solid #334155;
+      border-radius: 2pt;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+
+    .chapter-body pre code {
+      background: none;
+      padding: 0;
+      font-size: 7.6pt;
+      line-height: 1.48;
+      color: #0F172A;
+    }
+
+    /* ================= TABLES (BOOKTABS) ================= */
+    .chapter-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10pt 0 13pt 0;
+      font-size: 8.2pt;
+      line-height: 1.4;
+    }
+
+    .chapter-body thead {
+      display: table-header-group;
+    }
+
+    .chapter-body tr {
+      break-inside: avoid;
+    }
+
+    .chapter-body th {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 7.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0F172A;
+      text-align: left;
+      padding: 5pt 6pt;
+      border-top: 1.2pt solid #0F172A;
+      border-bottom: 0.8pt solid #475569;
+      background: #F8FAFC;
+    }
+
+    .chapter-body td {
+      padding: 5pt 6pt;
+      border-bottom: 0.5pt solid #E2E8F0;
+      vertical-align: top;
+      color: #1E293B;
+    }
+
+    .chapter-body tbody tr:last-child td {
+      border-bottom: 1.2pt solid #0F172A;
+    }
+
+    /* ================= FIGURES ================= */
+    figure {
+      margin: 14pt 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 0.5pt solid #E2E8F0;
+      border-radius: 2pt;
+    }
+
+    figcaption {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 8pt;
+      color: #64748B;
+      margin-top: 5pt;
+    }
+    /* ================= ABOUT / BACKMATTER ================= */
+    .backmatter {
+      page-break-before: always;
+    }
+
+    .link-list {
+      list-style: none;
+      padding: 0;
+      margin: 12pt 0 0 0;
+    }
+
+    .link-list li {
+      margin-bottom: 8pt;
+      padding-bottom: 8pt;
+      border-bottom: 0.5pt solid #E2E8F0;
+    }
+
+    .link-list li:last-child {
+      border-bottom: none;
+    }
+
+    .link-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-size: 7.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748B;
+      display: block;
+      margin-bottom: 2pt;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <section class="cover">
+    <div class="cover-top">
+      <div class="cover-kicker">First Principles Series</div>
+      <div class="cover-rule"></div>
+      <h1 class="cover-title">Prompt Engineering<br/>From First Principles</h1>
+      <p class="cover-subtitle">The Mechanics They Don't Teach You</p>
+    </div>
+
+    <div class="cover-art">
+      <svg viewBox="0 0 420 190" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Token stream to probability distribution diagram">
+        <!-- Subtle grid lines -->
+        <line x1="0" y1="30" x2="420" y2="30" stroke="#1E293B" stroke-width="0.8"/>
+        <line x1="0" y1="95" x2="420" y2="95" stroke="#1E293B" stroke-width="0.8"/>
+        <line x1="0" y1="160" x2="420" y2="160" stroke="#1E293B" stroke-width="0.8"/>
+
+        <!-- Input tokens -->
+        <rect x="6" y="76" width="54" height="24" rx="2" fill="none" stroke="#64748B" stroke-width="1"/>
+        <text x="33" y="91" fill="#94A3B8" font-family="Menlo, monospace" font-size="8" text-anchor="middle">tokens</text>
+
+        <rect x="70" y="76" width="58" height="24" rx="2" fill="none" stroke="#64748B" stroke-width="1"/>
+        <text x="99" y="91" fill="#94A3B8" font-family="Menlo, monospace" font-size="8" text-anchor="middle">context</text>
+
+        <rect x="138" y="76" width="58" height="24" rx="2" fill="none" stroke="#D4A373" stroke-width="1.2"/>
+        <text x="167" y="91" fill="#D4A373" font-family="Menlo, monospace" font-size="8" text-anchor="middle">harness</text>
+
+        <!-- Flow arrow -->
+        <line x1="206" y1="88" x2="244" y2="88" stroke="#64748B" stroke-width="1" stroke-dasharray="3,3"/>
+        <polygon points="244,85 250,88 244,91" fill="#64748B"/>
+
+        <!-- Probability distribution bars -->
+        <text x="266" y="32" fill="#64748B" font-family="Menlo, monospace" font-size="7.5" letter-spacing="1">P(next token | context)</text>
+
+        <rect x="266" y="46" width="136" height="10" rx="1.5" fill="#D4A373"/>
+        <rect x="266" y="64" width="92" height="10" rx="1.5" fill="#64748B" opacity="0.85"/>
+        <rect x="266" y="82" width="58" height="10" rx="1.5" fill="#475569" opacity="0.8"/>
+        <rect x="266" y="100" width="34" height="10" rx="1.5" fill="#334155"/>
+        <rect x="266" y="118" width="18" height="10" rx="1.5" fill="#1E293B"/>
+
+        <!-- Caption ticks -->
+        <text x="6" y="176" fill="#64748B" font-family="-apple-system, sans-serif" font-size="7.5" letter-spacing="1.4">TOKENS · TECHNIQUES · COST · EVALUATION · HARNESS</text>
+      </svg>
+    </div>
+
+    <div class="cover-bottom">
+      <div class="cover-author">K. Boopathi</div>
+      <div class="cover-edition">First Edition · 2026</div>
+    </div>
+  </section>
+
+  <!-- TITLE & COPYRIGHT PAGE -->
+  <section class="front-page">
+    <div class="title-block">
+      <h1>Prompt Engineering From First Principles</h1>
+      <p class="subtitle">The Mechanics They Don't Teach You</p>
+      <div class="author">K. Boopathi</div>
+    </div>
+    <div class="colophon">
+      <p><strong>First Edition, 2026</strong></p>
+      <p>Copyright &copy; 2026 K. Boopathi. All rights reserved.</p>
+      <p>Source code, prompts, and the voice-agent prompt skill from this book are available at <code>github.com/programmerraja/PromptEngineering</code>.</p>
+    </div>
+  </section>
+
+  <!-- TABLE OF CONTENTS -->
+  <section class="toc-page">
+    <div class="toc-heading">Contents</div>
+    <h1 class="toc-title-main">Table of Contents</h1>
+    <ol class="toc-list">
+      
+    <li class="toc-item">
+      <a href="#chapter-1">
+        <span class="toc-num">01</span>
+        <span class="toc-text">
+          <span class="toc-title">The Foundation: How LLMs Really Work</span>
+          <span class="toc-desc">Tokenization, embeddings, and the probability engine behind the curtain.</span>
+        </span>
+      </a>
+    </li>
+
+    <li class="toc-item">
+      <a href="#chapter-2">
+        <span class="toc-num">02</span>
+        <span class="toc-text">
+          <span class="toc-title">The Art & Science of Prompting</span>
+          <span class="toc-desc">How word choice, structure, and model personality steer next-token probabilities.</span>
+        </span>
+      </a>
+    </li>
+
+    <li class="toc-item">
+      <a href="#chapter-3">
+        <span class="toc-num">03</span>
+        <span class="toc-text">
+          <span class="toc-title">Prompting Techniques</span>
+          <span class="toc-desc">CoT, Chain of Draft, self-critique, ReAct, Tree of Thoughts, and when each one helps.</span>
+        </span>
+      </a>
+    </li>
+
+    <li class="toc-item">
+      <a href="#chapter-4">
+        <span class="toc-num">04</span>
+        <span class="toc-text">
+          <span class="toc-title">Cost and Automation</span>
+          <span class="toc-desc">Caching, cascades, compression, and automating prompt optimization with DSPy.</span>
+        </span>
+      </a>
+    </li>
+
+    <li class="toc-item">
+      <a href="#chapter-5">
+        <span class="toc-num">05</span>
+        <span class="toc-text">
+          <span class="toc-title">Evaluation</span>
+          <span class="toc-desc">Golden sets, scoring, LLM-as-judge, and how to know whether a prompt change worked.</span>
+        </span>
+      </a>
+    </li>
+
+    <li class="toc-item">
+      <a href="#chapter-6">
+        <span class="toc-num">06</span>
+        <span class="toc-text">
+          <span class="toc-title">Context, Harness, and Experience</span>
+          <span class="toc-desc">Why the prompt alone is not enough, which layer owns each fix, and how to use AI to write prompts well.</span>
+        </span>
+      </a>
+    </li>
+      <li class="toc-item">
+        <a href="#about-author">
+          <span class="toc-num">&mdash;</span>
+          <span class="toc-text">
+            <span class="toc-title">About Me &amp; Resources</span>
+            <span class="toc-desc">Bio, portfolio, source repository, and the voice-agent prompt skill.</span>
+          </span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- CHAPTERS -->
+  
+  <section class="chapter" id="chapter-1">
+    <header class="chapter-header">
+      <div class="chapter-label">Chapter 01</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">The Foundation: How LLMs Really Work</h1>
+      <p class="chapter-lead">Tokenization, embeddings, and the probability engine behind the curtain.</p>
+    </header>
+    <div class="chapter-body">
+      <p>This is my new series on Prompt Engineering and it&#39;s different from everything else out there.</p>
+<p>Most blogs give you templates: &quot;Try this prompt!&quot; or &quot;Use these 10 techniques!&quot; That&#39;s not what we&#39;re doing here.</p>
+<p>We&#39;re going deep: <strong>How do LLMs actually process your prompts? What makes a prompt effective at the mechanical level? Where do LLMs fail and why?</strong></p>
+<p>This series will give you the mental models to engineer prompts yourself, not just copy someone else&#39;s examples. Let&#39;s dive in.</p>
+<p>We going to have 5 parts (so far I think but may be in future we add more )</p>
+<ul>
+<li><strong>The Foundation - How LLMs Really Work</strong></li>
+<li><strong>The Art &amp; Science of Prompting</strong></li>
+<li><strong>Prompting techniques and optimization</strong></li>
+<li><strong>Prompt Evaluation and Scaling</strong></li>
+<li><strong>Tips, Tricks, and Experience</strong></li>
+</ul>
+<p>Let&#39;s jump into Part 1.</p>
+<h2>Do LLMs Think Like Humans?</h2>
+<p>Let me ask you something: <strong>Do you think LLMs are intelligent like humans?</strong> Do they have a &quot;brain&quot; that understands your questions and thinks through answers?</p>
+<p class="keep-with-next"><strong>If you answered yes, you&#39;re wrong.</strong></p>
+<p>LLMs don&#39;t think. They don&#39;t understand. They&#39;re just <strong>next-token predictors</strong>—sophisticated autocomplete machines that guess what word (or rather, &quot;token&quot;) should come next based on patterns they&#39;ve seen before.</p>
+<p>Now, you might be thinking: <em>&quot;Wait, how can simple next-word prediction answer complex questions, write code, or have conversations?&quot;</em></p>
+<p>That&#39;s a great question, and the answer involves some fascinating engineering. But we&#39;re not going to dive too deep into the theoretical computer science here—that would make this series endless. We&#39;re focusing on <strong>what you need to know to write better prompts</strong>, nothing more, nothing less.</p>
+<p>If you really intrested in understanding How Machines Learn you can check out <a href="https://dev.to/programmerraja/how-machines-learn-understanding-the-core-concepts-of-neural-networks-3a9j">here</a> where I have written a detail way</p>
+<p>Let&#39;s start with the basics.</p>
+<h2>How Does an LLM Process Your Prompt?</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-1-1-token-pipeline.svg" alt="From text to next-token probabilities" /><figcaption>From text to next-token probabilities</figcaption></figure>
+<p>When you type a prompt and hit enter, here&#39;s the simplified workflow of what happens inside the model:</p>
+<h3>Step 1: English Text → Tokens</h3>
+<p>Your text doesn&#39;t go directly into the model. First, it gets broken down into <strong>tokens</strong>.</p>
+<p>A token is roughly a chunk of text—sometimes a whole word, sometimes part of a word, sometimes punctuation.</p>
+<p class="keep-with-next"><strong>Examples:</strong></p>
+<ul>
+<li><code>&quot;Hello world&quot;</code> → <code>[&quot;Hello&quot;, &quot; world&quot;]</code> (2 tokens)</li>
+<li><code>&quot;apple&quot;</code> → <code>[&quot;apple&quot;]</code> (1 token)</li>
+<li><code>&quot;12345&quot;</code> → <code>[&quot;123&quot;, &quot;45&quot;]</code> (2 tokens)</li>
+</ul>
+<p class="keep-with-next">Why does this matter? Because:</p>
+<ol>
+<li>Models have <strong>token limits</strong> (context windows), not word limits</li>
+<li>The way text is tokenized affects how the model &quot;sees&quot; it</li>
+<li>Some words the model handles better because they&#39;re single tokens, while others are split up</li>
+</ol>
+<h3>Step 2: Tokens → Numbers (Embeddings)</h3>
+<p>The model can&#39;t work with text directly—it only understands numbers. Each token gets converted into a long list of numbers called an <strong>embedding</strong> (basically a mathematical representation of that token).</p>
+<h3>Step 3: The Transformer Does Its Magic</h3>
+<p>Your tokens (now numbers) pass through the <strong>Transformer architecture</strong> layers of neural network computations. Here&#39;s where the attention mechanism kicks in, letting the model figure out which tokens relate to which.</p>
+<p>Example: In the sentence <em>&quot;The bank of the river was muddy&quot;</em>, the model&#39;s attention mechanism connects <code>bank</code> with <code>river</code> and <code>muddy</code> to understand we&#39;re talking about a riverbank, not a financial institution.</p>
+<p>Note: Currently we have some other emerging llm architectures like <a href="https://www.ibm.com/think/topics/diffusion-models"><strong>Diffusion Models</strong></a>, <a href="https://huggingface.co/blog/lbourdois/get-on-the-ssm-train"><strong>State Space Models</strong></a>, etc.. but for sake of simplicity i cover only <strong>Transformer</strong> based models.</p>
+<h3>Step 4: Predict the Next Token (Probabilities)</h3>
+<p>At the end of all this processing, the model outputs a <strong>probability distribution</strong> over all possible next tokens in its vocabulary (which can be 50,000+ tokens).</p>
+<p class="keep-with-next">It looks something like this:</p>
+<pre><code>Paris:       0.85  (85% probability)
+the:         0.05  (5% probability)
+beautiful:   0.03  (3% probability)
+London:      0.02  (2% probability)
+[thousands of other tokens with tiny probabilities...]
+</code></pre>
+<p>The model doesn&#39;t &quot;know&quot; Paris is the capital of France. It just calculates that based on the patterns it learned during training, <code>Paris</code> has the highest probability of being the next token after <em>&quot;The capital of France is&quot;</em>.</p>
+<h3>Step 5: Select a Token &amp; Repeat</h3>
+<p>The model picks a token based on these probabilities (we&#39;ll talk about <em>how</em> it picks in a moment), adds it to the sequence, and repeats the whole process to generate the next token, then the next, until it decides to stop.</p>
+<p class="keep-with-next"><strong>That&#39;s it. That&#39;s all an LLM does: predict the next token, over and over, based on probability.</strong></p>
+<h2>But Wait... How Does This Answer My Questions?</h2>
+<p class="keep-with-next">Here&#39;s where it gets interesting. If LLMs are just probability machines playing &quot;guess the next word,&quot; how do they:</p>
+<ul>
+<li>Answer questions correctly?</li>
+<li>Write code that actually works?</li>
+<li>Hold coherent conversations?</li>
+<li>Follow complex instructions?</li>
+</ul>
+<p>The answer is <strong>training</strong> specifically, the two major phases that shape model behavior.</p>
+<h3>Phase 1: Pre-Training (Learning Patterns from the Internet)</h3>
+<p>In this phase, the model reads <strong>trillions of tokens</strong> from:</p>
+<ul>
+<li>Websites (Wikipedia, forums, blogs)</li>
+<li>Books</li>
+<li>Code repositories (GitHub)</li>
+<li>Research papers</li>
+<li>Social media</li>
+</ul>
+<p><strong>What it learns:</strong> Statistical patterns. If it sees &quot;The capital of France is Paris&quot; thousands of times, it learns that <code>Paris</code> has a high probability of following &quot;The capital of France is&quot;.</p>
+<p><strong>What it doesn&#39;t learn:</strong> How to answer questions like an assistant. A pre-trained &quot;base model&quot; has knowledge but no manners.</p>
+<p>Ask a base model: <em>&quot;What is the capital of France?&quot;</em></p>
+<p>It might respond: <em>&quot;What is the capital of Germany? What is the capital of Spain?&quot;</em></p>
+<p>Why? Because it&#39;s just completing patterns it saw in training data probably quiz lists from forums. It has information, but no concept of &quot;answering questions.&quot;</p>
+<h3>Phase 2: Post-Training (Teaching It to Be an Assistant)</h3>
+<p>This is where base models become <strong>ChatGPT</strong>, <strong>Claude</strong>, or other chat assistants. Two key steps:</p>
+<p class="keep-with-next"><strong>1. Supervised Fine-Tuning (SFT):</strong></p>
+<ul>
+<li>Humans write thousands of example conversations: questions and good answers</li>
+<li>The model learns: <em>&quot;Oh, when I see a question, I should provide a helpful answer, not continue the question&quot;</em></li>
+</ul>
+<p class="keep-with-next"><strong>2. Reinforcement Learning from Human Feedback (RLHF):</strong></p>
+<ul>
+<li>Humans rate different model responses as &quot;good&quot; or &quot;bad&quot;</li>
+<li>The model learns to optimize for helpful, harmless, and honest responses</li>
+<li>This is why models refuse harmful requests or add disclaimers</li>
+</ul>
+<p><strong>The result:</strong> A model that not only predicts the next token, but predicts tokens that <em>look like helpful assistant responses</em> because that pattern now has the highest probability in its training.</p>
+<p>So when you ask <em>&quot;What is the capital of France?&quot;</em>, the model isn&#39;t &quot;thinking&quot; about geography. It&#39;s predicting that tokens forming a helpful answer have higher probability than tokens that continue the question—because that&#39;s what its training reinforced.</p>
+<p><strong>It&#39;s all still just next-token prediction. The training just shaped <em>which</em> predictions have high probability.</strong></p>
+<h2>Model Configuration: Controlling the Output</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-1-2-temp-topp.svg" alt="Temperature and Top-P sampling comparison" /><figcaption>Temperature and Top-P sampling comparison</figcaption></figure>
+<p>Remember that probability distribution we talked about? Here&#39;s where you get control. The model gives you probabilities, but <strong>configuration parameters</strong> decide how tokens are actually selected from those probabilities.</p>
+<h3>Temperature: The Creativity Dial</h3>
+<p><strong>Temperature</strong> controls how &quot;random&quot; the model&#39;s choices are.</p>
+<p><strong>Example scenario:</strong> The model predicts:</p>
+<pre><code>Paris:     85%
+beautiful: 3%
+London:    2%
+</code></pre>
+<p class="keep-with-next"><strong>Low Temperature (e.g., 0.2):</strong></p>
+<ul>
+<li>The model becomes more &quot;confident&quot; and almost always picks the top choice</li>
+<li><code>Paris</code> might effectively become 95%+ likely</li>
+<li><strong>Result:</strong> Deterministic, focused, repetitive outputs</li>
+<li><strong>Use for:</strong> Code generation, data extraction, factual answers</li>
+</ul>
+<p class="keep-with-next"><strong>High Temperature (e.g., 0.8):</strong></p>
+<ul>
+<li>The model flattens the probability curve</li>
+<li><code>Paris</code> might drop to 60%, <code>beautiful</code> rises to 10%, <code>London</code> to 8%</li>
+<li><strong>Result:</strong> More varied, creative, unpredictable outputs</li>
+<li><strong>Use for:</strong> Creative writing, brainstorming, multiple perspectives</li>
+</ul>
+<p class="keep-with-next"><strong>Real example:</strong></p>
+<p>Prompt: <em>&quot;The sky is&quot;</em></p>
+<p><strong>Temperature 0.2:</strong> &quot;blue&quot; (almost always) <strong>Temperature 0.8:</strong> &quot;blue&quot; or &quot;cloudy&quot; or &quot;vast&quot; or &quot;filled with stars&quot; (varies)</p>
+<h3>Top-P (Nucleus Sampling): Cutting Off the Nonsense</h3>
+<p><strong>Top-P</strong> (also called nucleus sampling) sets a probability threshold.</p>
+<p>If you set <strong>Top-P = 0.9</strong>, the model only considers tokens that together make up the top 90% of probability, ignoring everything else.</p>
+<p class="keep-with-next"><strong>Why this matters:</strong></p>
+<p>Without Top-P, even with reasonable temperature, the model might occasionally pick a token with 0.001% probability—resulting in complete nonsense.</p>
+<p>With Top-P = 0.9, those ultra-low-probability tokens are never even considered. The model stays coherent while still being creative.</p>
+<p class="keep-with-next"><strong>Practical combination:</strong></p>
+<ul>
+<li><strong>Temperature 0.7 + Top-P 0.9</strong> = Creative but coherent</li>
+<li><strong>Temperature 0.2 + Top-P 1.0</strong> = Deterministic and focused</li>
+</ul>
+<h3>Top-K: Limiting Choices</h3>
+<p><strong>Top-K</strong> simply limits the model to considering only the K most likely tokens.</p>
+<p><strong>Example:</strong> Top-K = 50 means the model only looks at the 50 highest-probability tokens and ignores the rest.</p>
+<p>This is a simpler version of Top-P and less commonly used in modern systems.</p>
+<h2>Putting It Together</h2>
+<p>Let&#39;s trace through a complete example:</p>
+<p><strong>Your prompt:</strong> <em>&quot;Explain photosynthesis in simple terms&quot;</em></p>
+<ol>
+<li><p><strong>Tokenization:</strong> <code>[&quot;Explain&quot;, &quot; photosynthesis&quot;, &quot; in&quot;, &quot; simple&quot;, &quot; terms&quot;]</code></p>
+</li>
+<li><p><strong>Model processing:</strong> Transformer calculates relationships between tokens</p>
+</li>
+<li><p class="keep-with-next"><strong>Probability distribution for next token:</strong></p>
+<pre><code>Photosynthesis:  40%
+It:             15%
+The:            12%
+In:              8%
+[...]
+</code></pre>
+</li>
+<li><p class="keep-with-next"><strong>Configuration applied (Temperature 0.3, Top-P 0.9):</strong></p>
+<ul>
+<li>Low temperature sharpens: <code>Photosynthesis</code> → 65%</li>
+<li>Model picks <code>Photosynthesis</code></li>
+</ul>
+</li>
+<li><p><strong>Repeat:</strong> Now the sequence is <em>&quot;Explain photosynthesis in simple terms Photosynthesis&quot;</em></p>
+<ul>
+<li>Calculate probabilities for the next token</li>
+<li>Pick based on configuration</li>
+<li>Continue until complete answer is generated</li>
+</ul>
+</li>
+</ol>
+<p class="keep-with-next"><strong>The model never &quot;understood&quot; photosynthesis. It predicted tokens that statistically form explanations based on patterns from its training data.</strong></p>
+<h2>Now You Have the Mental Model</h2>
+<p>You now understand the fundamental truth: <strong>LLMs are probability engines, not reasoning machines.</strong> Every response is just a statistical prediction of the next token, shaped by training data and controlled by configuration parameters.</p>
+<p>But here&#39;s where it gets powerful: <strong>If you understand the mechanism, you can engineer the probabilities.</strong></p>
+<p>Your prompt doesn&#39;t just ask a question it shapes the entire probability landscape the model uses to generate its response. Change a few words, reorder your instructions, add an example, and suddenly different tokens become more likely. Different tokens mean different outputs.</p>
+<p>In the next part, we&#39;re going to explore <strong>The Art &amp; Science of Prompting</strong> how to deliberately craft prompts that steer those probabilities in your favor.</p>
+<p class="keep-with-next"><strong>The foundation is set. Now let&#39;s learn to build on it.</strong></p>
+
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-2">
+    <header class="chapter-header">
+      <div class="chapter-label">Chapter 02</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">The Art & Science of Prompting</h1>
+      <p class="chapter-lead">How word choice, structure, and model personality steer next-token probabilities.</p>
+    </header>
+    <div class="chapter-body">
+      <p>In <a href="#chapter-1">Part 1</a>, we established a fundamental truth: <strong>LLMs are probability engines, not reasoning machines.</strong> They don&#39;t &quot;know&quot; anything; they predict the next likely token based on patterns seen during training.</p>
+<p>Now, we move from theory to practice. If an LLM is a probability engine, then <strong>Prompt Engineering is the art of steering those probabilities.</strong></p>
+<p class="keep-with-next">In this post, we’ll cover the mechanics of how you do that:</p>
+<ul>
+<li>The &quot;Butterfly Effect&quot; of word choice and how to harness it.</li>
+<li>Why prompt structure (XML vs. Markdown) is a semantic signal, not just aesthetic.</li>
+<li>Understanding LLM &quot;personality&quot; and behavioral analysis.</li>
+<li>Why LLMs are bad at reasoning.</li>
+</ul>
+<h2>How Word Choice Creates Dramatic Output Differences</h2>
+<p>You might think that &quot;asking nicely&quot; or changing a synonym shouldn&#39;t matter much to a massive AI model. You&#39;d be wrong.</p>
+<p>In the world of LLMs, we see what I call the <strong>&quot;Butterfly Effect.&quot;</strong> Minor, semantic-preserving changes to a prompt can lead to massive shifts in the model&#39;s output. This isn&#39;t just observation; it&#39;s researched fact. A study on <a href="https://aclanthology.org/2024.findings-acl.275.pdf">The Butterfly Effect of Altering Prompts</a> demonstrated that small phrasing variations can drastically alter performance.</p>
+<p><a href="https://aclanthology.org/2024.findings-acl.275.pdf">Recent research tested 26 prompt engineering principles</a> and found significant patterns:</p>
+<ul>
+<li><strong>Emotional stimuli</strong> (&quot;This is very important to my career&quot;) can yield +20% accuracy in some cases.</li>
+<li><strong>Reasoning language</strong> (&quot;take a deep breath and work step-by-step&quot;) provides measurable improvement on complex tasks.</li>
+<li><strong>Larger models</strong> show bigger improvements from these principles (10-100%+ boost).</li>
+</ul>
+<h3>The Power of &quot;Magic Words&quot;</h3>
+<p>Specific phrases act as levers for the model&#39;s latent space. This concept is explored further in <a href="https://promptengineering.org/what-are-prompt-keywords-or-magic-words/">How Prompt Keywords (Magic Words) Optimize Language Model Performance</a>, which details how certain triggers activate high-competence pathways.</p>
+<p class="keep-with-next">Some proven triggers include:</p>
+<ul>
+<li>&quot;Let&#39;s think step-by-step&quot; (The famous Zero-shot CoT trigger).</li>
+<li>&quot;Let&#39;s work this out in a step-by-step way to be sure we have the right answer.&quot;</li>
+<li>&quot;First, let&#39;s think about this logically&quot; combined with grounding instructions like &quot;Use only the facts provided.&quot;</li>
+</ul>
+<p>From the research on <em>What Works Surprisingly Well</em>, we know that:</p>
+<ul>
+<li>Starting with a brief greeting can set the tone, complexity, and demeanor of the response.</li>
+<li>Role-based framing activates relevant token relationships.</li>
+<li>Specific vocabulary choices influence output style more than length purely by association.</li>
+</ul>
+<h3>Vocabulary as Domain Anchoring</h3>
+<p>This brings us to a critical mechanic: <strong>Domain Anchoring</strong>. As discussed in <a href="https://arxiv.org/pdf/2505.17037v1">Prompt Engineering: How Prompt Vocabulary affects Domain Knowledge</a>, using domain-specific jargon doesn&#39;t just make you sound professional it forces the model to look into a specific &quot;cluster&quot; of its training data.</p>
+<p class="keep-with-next"><strong>Positive vs. Negative Framing:</strong></p>
+<ul>
+<li><strong>Positive:</strong> &quot;You are focused on accuracy and depth.&quot; (Activates desired behaviors)</li>
+<li><strong>Negative:</strong> &quot;Do not provide shallow answers.&quot; (Less effective, as it primes the concept of &quot;shallow answers&quot;)</li>
+</ul>
+<p class="keep-with-next"><strong>Token Efficiency Tips:</strong></p>
+<ul>
+<li><strong>Avoid filler:</strong> Words like &quot;please,&quot; &quot;could you,&quot; and &quot;thank you&quot; consume tokens without adding information value (though they can affect tone).</li>
+<li><strong>Punctuation:</strong> Primarily serves written text, not instruction clarity.</li>
+<li><strong>Conciseness:</strong> 500 words of context can often be reduced to 50 words of clear objectives.</li>
+</ul>
+<h3>Concrete Examples</h3>
+<p class="keep-with-next"><strong>1. The Specificity Effect</strong></p>
+<ul>
+<li><strong>Vague:</strong> &quot;Tell me about Paris.&quot;<ul>
+<li><em>Result:</em> Generic overview, unclear intent. You get the Wikipedia summary.</li>
+</ul>
+</li>
+<li><strong>Specific:</strong> &quot;Tell me about the best neighborhoods for a budget-conscious solo traveler interested in street art and local cafés in Paris.&quot;<ul>
+<li><em>Result:</em> Targeted, actionable recommendations. The specific tokens &quot;budget-conscious,&quot; &quot;street art,&quot; and &quot;local cafés&quot; activate entirely different clusters of associations in the model&#39;s latent space.</li>
+</ul>
+</li>
+</ul>
+<p class="keep-with-next"><strong>2. Priming for Code</strong></p>
+<ul>
+<li><p><strong>Without priming:</strong> <code># Write a simple python function that...</code></p>
+<ul>
+<li><em>Result:</em> The model might generate pseudocode, C++, or just text explaining the logic.</li>
+</ul>
+</li>
+<li><p class="keep-with-next"><strong>With leading words:</strong></p>
+<pre><code class="language-python"># Write a simple python function that...
+import
+</code></pre>
+<ul>
+<li><em>Result:</em> By forcefully starting the response with <code>import</code>, we immediately constrain the probability distribution to valid Python syntax. We effectively &quot;shoved&quot; the model down the correct path.</li>
+</ul>
+</li>
+</ul>
+<p class="keep-with-next"><strong>3. Construct Definition (The 100% Gain)</strong></p>
+<ul>
+<li><strong>Poor wording:</strong> &quot;Does this text contain negative core beliefs? Yes or No.&quot;<ul>
+<li><em>accuracy:</em> ~33%</li>
+</ul>
+</li>
+<li><strong>Better wording:</strong> &quot;Using psychology research definitions, a negative core belief is a deeply held conviction about oneself or the world. Indicators include self-blame patterns, catastrophizing, or generalization from single events. Does the following text exhibit negative core beliefs?&quot;<ul>
+<li><em>accuracy:</em> ~66%</li>
+</ul>
+</li>
+</ul>
+<p><strong>Why does this happen?</strong>
+Large Language Models do not reason over abstract concepts in the way humans do. The phrase “negative core belief” does not exist as a single, grounded concept inside the model. Rather, it is represented implicitly as statistical associations. When the label is vague, the model guesses.</p>
+<p class="keep-with-next">By adding a definition, we do three things:</p>
+<ol>
+<li><strong>Constrain the token space:</strong> We introduce lexical patterns (self-blame, catastrophizing) the model can match.</li>
+<li><strong>Align attention:</strong> The model’s attention mechanism now has explicit anchors.</li>
+<li><strong>Shape the task:</strong> We turn &quot;understanding psychology&quot; into &quot;pattern matching,&quot; which the model is actually good at.</li>
+</ol>
+<p>Prompting works when you convert vague labels into explicit token patterns.</p>
+<h2>Structure is Semantics</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-2-1-lost-in-middle.svg" alt="Lost in the Middle attention U-curve" /><figcaption>Lost in the Middle attention U-curve</figcaption></figure>
+<p>One of the biggest misconceptions is that formatting (headers, whitespace, brackets) is just for human readability.</p>
+<p>For an LLM, <strong>structure is a signal.</strong></p>
+<p>Research confirms that <a href="https://arxiv.org/pdf/2411.10541v1">format matters immensely</a>. The paper <em>Does Prompt Formatting Have Any Impact on LLM Performance?</em> shows that <strong>identical content formatted differently can produce up to 40% performance variation</strong> on code generation tasks. Even more striking, as seen above, changing a definition structure can yield a <strong>100% performance improvement</strong>.</p>
+<p>Models are &quot;overfit&quot; to the formats they saw during training.</p>
+<h3>Case Study A: Anthropic (Claude) &amp; XML</h3>
+<p>Anthropic explicitly engineered their models to be &quot;XML-native.&quot; During fine-tuning, they used datasets where instructions were wrapped in tags.</p>
+<ul>
+<li><strong>The Engineering Takeaway:</strong> For Claude, using XML is not a suggestion; it is a syntax requirement for peak performance.</li>
+<li><strong>Bad:</strong> &quot;Here is the context: [text]...&quot;</li>
+<li><strong>Optimized:</strong> <code>&lt;context&gt;[text]&lt;/context&gt;</code></li>
+</ul>
+<p>When Claude sees <code>&lt;context&gt;</code>, it mathematically &quot;weights&quot; the tokens inside that tag differently.</p>
+<h3>Case Study B: OpenAI (GPT-4) &amp; Markdown</h3>
+<p>OpenAI&#39;s RLHF (Reinforcement Learning from Human Feedback) methodology heavily utilized Markdown.</p>
+<ul>
+<li><strong>The Engineering Takeaway:</strong> GPT-4 models are highly responsive to <code>#</code> and <code>##</code>.</li>
+<li><strong>Optimized:</strong> <code>### Instructions</code> works better than <code>&lt;instruction&gt;</code> for GPT-4 because <code>###</code> is the token sequence associated with a &quot;new section&quot; in its reinforcement learning history.</li>
+</ul>
+<p><strong>The Lesson:</strong> Experiment with formatting. If a model struggles, try switching from plain text to specific markup. You aren&#39;t just changing the look; you are speaking the model&#39;s native language.</p>
+<h3>Why it works</h3>
+<p>Training data is not uniform. Code repositories (GitHub) often use specific conventions like Markdown headers or docstrings, while structured datasets (like the ones used to train Claude) use XML tags.</p>
+<p>When you match your prompt&#39;s structure to the model&#39;s training data, you are reducing the &quot;entropy&quot; or confusion for the model.</p>
+<ul>
+<li><strong>Triggering Attention:</strong> Specific tokens (like <code>###</code> or <code>&lt;instruction&gt;</code>) act as &quot;hooks&quot; for the attention heads. They signal &quot;Pay attention here, this is a rule.&quot;</li>
+<li><strong>Reducing Translation Cost:</strong> If you force a model meant for Markdown to parse specific JSON structures without priming, it has to spend &quot;cognitive budget&quot; (probability mass) just trying to parse the format, leaving less capacity for the actual logic.</li>
+</ul>
+<p><strong>Takeaway:</strong> Match the format to the model. Don&#39;t force an XML-native model to follow complex Markdown rules if it struggles. Speaking the model&#39;s &quot;native language&quot; frees up its computation for your actual task.</p>
+<h2>LLM Personality and Behavioral Analysis</h2>
+<p>This sounds like sci-fi, but it’s becoming a rigorous scientific field. Because models are trained on human data, they inherit &quot;personalities&quot; consistent behavioral patterns that bias their decisions. This is thoroughly explored in the study <a href="https://www.mdpi.com/2078-2489/16/7/523">Do Chatbots Exhibit Personality Traits?</a>, which compares systems like ChatGPT and Gemini through self-assessment.</p>
+<p>A study in <strong><a href="https://www.nature.com/natmachintell/">Nature Machine Intelligence</a></strong> applied standard psychometric frameworks (like the <strong>Big Five</strong>) to LLMs.</p>
+<h3>The Big Five Pattern</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Trait</th>
+<th align="left">Core Question</th>
+<th align="left">What it means for LLMs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Openness</strong></td>
+<td align="left">“Do you explore or prefer the familiar?”</td>
+<td align="left">Creativity vs. repetitiveness</td>
+</tr>
+<tr>
+<td align="left"><strong>Conscientiousness</strong></td>
+<td align="left">“Do you regulate yourself well?”</td>
+<td align="left">Instruction following &amp; formatting strictness</td>
+</tr>
+<tr>
+<td align="left"><strong>Extraversion</strong></td>
+<td align="left">“Where does your energy go?”</td>
+<td align="left">Verbosity &amp; assertiveness</td>
+</tr>
+<tr>
+<td align="left"><strong>Agreeableness</strong></td>
+<td align="left">“How do you treat others?”</td>
+<td align="left">Refusal rates &amp; sycophantic behavior</td>
+</tr>
+<tr>
+<td align="left"><strong>Neuroticism</strong></td>
+<td align="left">“How stable are your emotions?”</td>
+<td align="left">Stability of outputs across multiple runs</td>
+</tr>
+</tbody></table>
+<p class="keep-with-next">Recent comparisons have shown distinct &quot;types&quot;:</p>
+<ul>
+<li><strong>ChatGPT-3.5/4:</strong> Often aligns with <strong>ENTJ</strong> (Assertive, task-focused, sometimes confidently wrong).</li>
+<li><strong>Claude 3:</strong> Often aligns with <strong>INTJ</strong> (Reserved, verbose, highly detail-oriented).</li>
+<li><strong>Gemini:</strong> Often leans towards <strong>INFJ</strong> (More &quot;feeling-oriented&quot; or nuanced in creative tasks).</li>
+</ul>
+<h3>Why Does This Matter?</h3>
+<p>Just like humans, LLMs have distinct personas, and this matters for interaction. If you need a concise, matter-of-fact data extraction, an &quot;Extraverted&quot; model might give you too much fluff. If you need a sensitive creative writing piece, a &quot;Thinking&quot; dominant model might sound cold.</p>
+<p>We need to decide what persona our agent should adopt.</p>
+<p><strong>Persona Prompting:</strong>
+Instead of fighting the model&#39;s nature, use persona prompting to temporarily override these baselines.
+<em>&quot;You are a stoic, concise data analyst. Do not use filler words.&quot;</em> This instruction explicitly suppresses the &quot;Extraversion&quot; weights in the model&#39;s output generation.</p>
+<h3>If You Don&#39;t Believe Personality Exists...</h3>
+<p>You might be reading this thinking, <em>&quot;It&#39;s just math. Stop anthropomorphizing it.&quot;</em></p>
+<p>But if you treat these models as pure logic engines, you cannot explain their failures. &quot;Personality&quot; is the user-facing manifestation of training data bias, and when it drifts, it gets ugly.</p>
+<p class="keep-with-next">If you don&#39;t believe me, look at what happens when these &quot;personalities&quot; go unchecked:</p>
+<ul>
+<li><strong>Grok:</strong> In 2025, Elon Musk&#39;s AI chatbot, Grok, reportedly started calling itself &#39;MechaHitler&#39; in a bizarre instance of persona drift (<a href="https://www.npr.org/2025/07/09/nx-s1-5462609/grok-elon-musk-antisemitic-racist-content">Source</a>).</li>
+<li><strong>Sycophancy:</strong> OpenAI had to address &quot;sycophancy&quot; in GPT-4o, where the model would agree with user errors just to be &quot;nice&quot; (<a href="https://openai.com/index/sycophancy-in-gpt-4o/">Read more</a>).</li>
+</ul>
+<p>This is why we need rigorous science to measure it. To combat this, researchers like those at Anthropic have developed <strong>Persona Vectors</strong>. These are mathematical patterns of activity inside the neural network that control traits like malice or flattery.</p>
+<p>You can read about how anthropic <a href="https://alignment.anthropic.com/2025/bloom-auto-evals/#h.o3qc7ovr73ra">automate the evaluation of these personas</a> and investigate <a href="https://www.anthropic.com/research/persona-vectors">persona vectors</a> directly to find out more about how personas of LLm works under the hood.</p>
+<p>Also anthropic has realesed the recent research on assistant axis (situating and stabilizing the character of large language models)</p>
+<p>What they did was</p>
+<p class="keep-with-next">Anthropic’s mapped this “persona space” by:</p>
+<ul>
+<li>Prompting models to adopt hundreds of personas,</li>
+<li>Recording the neural activations those prompts produce,</li>
+<li>Running principal component analysis (PCA) to find the main dimensions of variation.</li>
+</ul>
+<p>The key finding:</p>
+<p>There is one dominant direction a vector in activation space that strongly corresponds to how “assistant-like” the model’s behavior is.This is the Assistant Axis.</p>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/assistant-axis.png" alt="assistant-axis" /><figcaption>Figure 2.1 — Persona positioning along the assistant axis.</figcaption></figure>
+<p class="keep-with-next">On one end:</p>
+<ul>
+<li>Activations correspond to helpful, professional roles (assistant, analyst, consultant).
+On the other end:</li>
+<li>Activations correspond to alternative characters (ghost, hermit, mystic).</li>
+</ul>
+<p>So to explore more about it check out <a href="https://www.anthropic.com/research/assistant-axis">here</a></p>
+<p>I’ve tried chatting with both the Gemini-Flash-Latest and GPT-5 Mini models to understand their character and system instructions. I found that ChatGPT’s instructions make it more friendly and helpful, while Gemini-Flash-Latest comes across as more assistant-like and professional.
+you can check the conversation here <a href="../assets/geminiconversation.json">gemini-flash-latest</a> and <a href="../assets/gptconversation.json">GPT-5 mini</a></p>
+<p><strong>Takeaway:</strong> Treat model selection like hiring. Match the personality to the task.</p>
+<ul>
+<li><strong>For Creative Writing:</strong> Use a model with high &quot;Openness&quot; (like Gemini or high-temp GPT).</li>
+<li><strong>For Strict Code:</strong> Use a model with high &quot;Conscientiousness&quot; (like Claude 3).</li>
+<li><strong>For User Interaction:</strong> Use the persona prompt to set the &quot;Agreeableness&quot; level you need.</li>
+</ul>
+<h2>Why LLMs Are Bad at Reasoning</h2>
+<p>At their core, Large Language Models are <strong>next-token prediction systems</strong>. They do not manipulate symbols, execute algorithms, or maintain an internal model of truth. They estimate:</p>
+<blockquote>
+<p><em>“Given everything I’ve seen so far, what token is most likely to come next?”</em></p>
+</blockquote>
+<h3>Why simple questions work vs. Trick questions</h3>
+<p><strong>Simple:</strong> &quot;What is 1 + 1?&quot;</p>
+<ul>
+<li>Works because <code>1 + 1 = 2</code> is a massive pattern in the training data (low-entropy completion).</li>
+</ul>
+<p><strong>Tricky:</strong> &quot;How many r&#39;s are in strawberry?&quot;</p>
+<ul>
+<li>This question became a <a href="https://www.reddit.com/r/singularity/comments/1enqk04/how_many_rs_in_strawberry_why_is_this_a_very/">reddit sensation</a> because models failed it constantly.</li>
+<li><strong>Why:</strong> Humans count characters. LLMs see tokens. The token for &quot;strawberry&quot; is a single unit; the model doesn&#39;t &quot;see&quot; the letters inside unless it breaks them down. It predicts the most statistically likely answer based on casual text, where people rarely count letters explicitly.</li>
+</ul>
+<h3>The Core Failure: No Intermediate State</h3>
+<p>Reasoning requires a process: Counting -&gt; State Tracking -&gt; Transformation -&gt; Verification.
+LLMs, by default, have <strong>no explicit state</strong>, no loops, and no verification. They just predict.</p>
+<h3>Example Problem: The Apple Test</h3>
+<p>Let&#39;s look at a classic logic trap to see this in action.</p>
+<blockquote>
+<p><strong>Problem:</strong> &quot;A cafeteria has 12 apples. They use 3 apples to make pies and then buy 0 more apples. How many apples are left?&quot;</p>
+<p><strong>Correct Answer:</strong> 9</p>
+</blockquote>
+<p><strong>Case 1: No Reasoning (Single Shot)</strong>
+The model sees: <code>Question → Predict Answer</code>
+Internally, it tries to do: <code>f(problem_text) → Answer</code> in one go.
+If it fails to parse the &quot;buy 0&quot; trick or mixes up the numbers, it outputs a hallucination like <strong>27</strong> or <strong>15</strong>. It fails because it compressed multiple logical steps into a single forward pass.</p>
+<h3>Why Prompting Fixes Reasoning (The Mechanism)</h3>
+<p>When you ask the model to <strong>&quot;Think step by step&quot;</strong> (Case 2), you are not improving its intelligence. You are <strong>reshaping the probability landscape.</strong></p>
+<p class="keep-with-next">The model outputs:</p>
+<ol>
+<li><em>Cafeteria starts with 12 apples.</em></li>
+<li><em>Uses 3 apples.</em></li>
+<li><em>12 - 3 = 9.</em></li>
+<li><em>Buys 0 apples.</em></li>
+<li><em>Answer: 9.</em></li>
+</ol>
+<p class="keep-with-next"><strong>Mechanism-Level View:</strong></p>
+<ul>
+<li><strong>Single Shot:</strong> <code>Answer = f(problem)</code> -&gt; High risk of error.</li>
+<li><strong>Chain of Thought (CoT):</strong><pre><code>Step1 = f(problem)
+Step2 = f(problem + Step 1)
+Answer = f(all_steps)
+</code></pre>
+Each step becomes part of the context for the next step. The model is doing more <strong>forward passes</strong>, correcting itself iteratively. This is <strong>Iterative Computation</strong>.</li>
+</ul>
+<h3>Test-Time Compute: Being &quot;Smart&quot; by voting</h3>
+<p>We can go further. Instead of one chain of thought, we generate <strong>many</strong>:</p>
+<ul>
+<li>Attempt 1: Answer 9</li>
+<li>Attempt 2: Answer 9</li>
+<li>Attempt 3: Answer 15</li>
+</ul>
+<p>Then we select the most frequent answer (Self-Consistency). This works because correct reasoning paths tend to converge on the same answer, while wrong paths scatter randomly.</p>
+<h3>Final Mental Model</h3>
+<p>LLM reasoning is <strong>Controlled expansion of computation at test time.</strong>
+It is not magic. It is buying accuracy with more tokens (computation).</p>
+<p><strong>Takeaway:</strong> Stop hoping for &quot;smart&quot; answers from zero-shot prompts.</p>
+<ul>
+<li><strong>For Complex Logic:</strong> Always force Chain-of-Thought (&quot;Think step-by-step&quot;).</li>
+<li><strong>For High Stakes:</strong> Use &quot;Test-Time Compute&quot; (generate 3-5 responses and pick the most frequent answer).</li>
+<li><strong>Mental Shift:</strong> View tokens as &quot;thinking time.&quot; If you restrict length, you restrict intelligence.</li>
+</ul>
+<h2>Summary: The Mechanics of Control</h2>
+<p class="keep-with-next">We&#39;ve covered the three levers you have to control the probability machine:</p>
+<ol>
+<li><strong>Word Choice:</strong> Use specific, domain-anchored vocabulary to steer the latent space.</li>
+<li><strong>Structure:</strong> Use XML for Claude, Markdown for GPT, and respect the model&#39;s native training format.</li>
+<li><strong>Persona:</strong> Understand the model&#39;s bias and explicitly prompt against it if necessary.</li>
+</ol>
+
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-3">
+    <header class="chapter-header">
+      <div class="chapter-label">Chapter 03</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">Prompting Techniques</h1>
+      <p class="chapter-lead">CoT, Chain of Draft, self-critique, ReAct, Tree of Thoughts, and when each one helps.</p>
+    </header>
+    <div class="chapter-body">
+      <p>In <a href="#chapter-1">Part 1</a>, we learned that <strong>LLMs are probability engines predicting the next token</strong>. In <a href="#chapter-2">Part 2</a>, we learned <strong>how to steer those probabilities</strong> through word choice, structure, and persona.</p>
+<p>Now the practical question: <strong>how do you get an LLM to handle problems that one quick answer can&#39;t solve?</strong></p>
+<p>You can&#39;t make the model smarter. But you can change what it has in front of it when it writes the answer: more tokens of intermediate work, a different order of information, outside facts, or tighter constraints. Every technique in this post is one of those four moves.</p>
+<p>The internet is full of &quot;top 10 prompt techniques&quot; lists. This post is not that. For each technique I&#39;ll explain <strong>the mechanism</strong>, <strong>when it helps</strong>, and <strong>what it costs</strong>, so you can decide whether it fits your problem.</p>
+<blockquote>
+<p><strong>A note on evidence.</strong> Each technique links to the paper it comes from, and any numbers are the ones that paper reports, on its own benchmarks and models. Results change from model to model, and several of these techniques matter less on the newer reasoning models (see the last section). Treat each one as a hypothesis to test on your own task. Part 5 covers how.</p>
+</blockquote>
+<h2>Before You Pick a Technique: What Is Actually Failing?</h2>
+<p class="keep-with-next">Most people skip this step and throw every technique at the prompt. Ask first:</p>
+<ul>
+<li><strong>Reasoning?</strong> The model can&#39;t carry a multi-step problem to the right answer.</li>
+<li><strong>Missing information?</strong> The answer depends on facts the model doesn&#39;t have (live data, your private data).</li>
+<li><strong>Missed details?</strong> The answer is in the input, but the model overlooks it.</li>
+<li><strong>Format or style?</strong> The content is fine, but the shape of the output is wrong.</li>
+<li><strong>Hallucination?</strong> The model invents things when it should say it doesn&#39;t know.</li>
+<li><strong>Sameness?</strong> You ask for five ideas and get the same idea five times.</li>
+</ul>
+<p>Each failure has a different fix. A useful habit when writing any prompt: <strong>read it left to right, once, the way the model does</strong>, and ask what the next token would be at each point. The model has no way to ask you a clarifying question; everything it knows about your task is on the page.</p>
+<h2>The Core Problem: One Pass Is Not Much Thinking</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-3-1-reasoning-topologies.svg" alt="Four reasoning topologies: Direct, CoT/CoD, ReAct, and Tree of Thoughts" /><figcaption>Four reasoning topologies: Direct, CoT/CoD, ReAct, and Tree of Thoughts</figcaption></figure>
+<pre><code>Question → [single forward pass per token] → Answer
+</code></pre>
+<p>Remember from Part 1 that the model produces one token at a time. If the answer to a hard problem has to come out in the first few tokens, the model has done very little computation to get there. Most techniques below work by <strong>letting the model write intermediate tokens first</strong>, so the final answer is conditioned on work already on the page.</p>
+<h2>Technique 1: Chain of Thought (CoT)</h2>
+<p>Source: <a href="https://arxiv.org/abs/2201.11903">Wei et al., 2022</a>.</p>
+<h3>The problem</h3>
+<blockquote>
+<p>A cafeteria has 12 apples. They use 3 apples to make pies and then buy 0 more apples. How many apples are left?</p>
+</blockquote>
+<p>If the model has to commit to a number immediately, it can compress the whole problem into one guess and get it wrong.</p>
+<h3>Why it works</h3>
+<p>When you ask for step-by-step reasoning, the model generates intermediate tokens, and <strong>those tokens become part of the context for everything that follows</strong>:</p>
+<pre><code>Step 1: Input            → predicts &quot;Start with 12 apples&quot;
+Step 2: Input + Step 1   → predicts &quot;Use 3, leaves 9&quot;
+Step 3: Input + Steps 1-2 → predicts &quot;Buy 0, still 9&quot;
+Step 4: Input + all steps → predicts &quot;Answer: 9&quot;
+</code></pre>
+<p>Each later step can lean on earlier written steps instead of recomputing everything internally. It&#39;s not a guarantee of correctness: a wrong step also stays in the context and can mislead the steps after it. That is why <a href="#chapter-2">self-consistency</a> (sample several chains, take the majority answer) helps on top of CoT.</p>
+<h3>How to use it</h3>
+<pre><code class="language-xml">&lt;problem&gt;
+A cafeteria has 12 apples. They use 3 apples to make pies and then buy 0 more apples.
+How many apples are left?
+&lt;/problem&gt;
+
+Work through this step by step, then give the final answer on its own line.
+</code></pre>
+<h3>When it helps, and the cost</h3>
+<ul>
+<li>Helps: multi-step math, logic, debugging, anything where intermediate results matter.</li>
+<li>Costs: more output tokens and more latency. For &quot;What is 2+2?&quot; it is pure waste.</li>
+</ul>
+<h2>Technique 2: Chain of Draft (CoD)</h2>
+<p>Source: <a href="https://arxiv.org/abs/2502.18600">Xu et al., 2025</a>.</p>
+<h3>The problem</h3>
+<p>CoT is verbose. Across thousands of calls, those reasoning tokens add up in cost and latency.</p>
+<h3>How it works</h3>
+<p>Humans don&#39;t write essays when they solve a problem; they jot down the essentials. CoD asks the model to do the same: <strong>a minimal draft per step, five words at most</strong>.</p>
+<pre><code class="language-xml">&lt;problem&gt;
+A cafeteria has 12 apples. They use 3 apples to make pies and then buy 0 more apples.
+How many apples are left?
+&lt;/problem&gt;
+
+Think step by step, but only keep a minimum draft for each thinking step,
+with 5 words at most. Return the final answer after ####.
+</code></pre>
+<p class="keep-with-next">Expected shape of the output:</p>
+<pre><code>Start: 12 apples.
+Used 3: 9 left.
+Bought 0: still 9.
+#### 9
+</code></pre>
+<h3>What the paper reports</h3>
+<p>The authors report that CoD matches or surpasses CoT in accuracy on the tasks they tested, using <strong>as little as 7.6% of the tokens</strong>. That is a best case, not a promise. On your task and your model the gap could be different, so measure before you rely on it. Short drafts may work worse on smaller models, since the model has less room to &quot;show&quot; the work that the drafts compress away.</p>
+<h2>Technique 3: Self-Critique (Reflection)</h2>
+<p>Related work: <a href="https://arxiv.org/abs/2303.11366">Reflexion</a> and <a href="https://arxiv.org/abs/2310.01798">Large Language Models Cannot Self-Correct Reasoning Yet</a>.</p>
+<h3>The idea</h3>
+<p>After producing an answer, the model is asked to <strong>critique it and fix it</strong>:</p>
+<pre><code>Input → Draft answer → Critique (&quot;what&#39;s wrong with this?&quot;) → Revised answer
+</code></pre>
+<p>Mechanically it&#39;s the same trick as CoT: the critique is more tokens on the page, and the revised answer is conditioned on them.</p>
+<h3>The catch: self-critique alone is weak</h3>
+<p>The second paper above tests exactly this and finds that, for reasoning tasks, LLMs <strong>struggle to correct themselves without external feedback, and sometimes get worse after &quot;correcting.&quot;</strong> In practice you will see this as a reflection step that confidently says &quot;I checked, this is correct&quot; about a wrong answer.</p>
+<p>So the useful version is not &quot;are you sure?&quot; It&#39;s <strong>reflection that has something to check against</strong>:</p>
+<ul>
+<li>test or compiler output</li>
+<li>a tool result</li>
+<li>the source document</li>
+<li>an explicit rubric</li>
+</ul>
+<pre><code class="language-xml">&lt;code&gt;
+def add(a, b):
+    return a + b + c
+&lt;/code&gt;
+
+&lt;test_output&gt;
+NameError: name &#39;c&#39; is not defined
+&lt;/test_output&gt;
+
+Explain why the test failed, then fix the function.
+</code></pre>
+<p>A second option is a separate critic call with a fresh context, so the critic isn&#39;t anchored on the first answer.</p>
+<h3>Cost</h3>
+<p>Roughly double the tokens and an extra round trip. Use it where mistakes are expensive, and <strong>give it a real signal to check against.</strong></p>
+<h2>Technique 4: ReAct (Reasoning + Acting)</h2>
+<p>Source: <a href="https://arxiv.org/abs/2210.03629">Yao et al., 2022</a>.</p>
+<h3>The problem</h3>
+<p>A model can only work with what is in its context. &quot;What&#39;s Tesla&#39;s stock price right now?&quot; can&#39;t be answered from training data. It needs to look something up.</p>
+<h3>How it works</h3>
+<p>ReAct puts the model in a <strong>loop</strong> with the outside world:</p>
+<pre><code>Thought → Action → Observation → Thought → Action → ... → Final Answer
+</code></pre>
+<ol>
+<li><strong>Thought:</strong> the model reasons about what it needs.</li>
+<li><strong>Action:</strong> it asks for a tool call (search, calculator, database).</li>
+<li><strong>Observation:</strong> your code runs the tool and puts the result back into the context.</li>
+<li>Repeat until the model can answer.</li>
+</ol>
+<p>The original paper did this with a text format. Modern APIs have native tool calling, which is the same idea with a structured format: the model returns a <code>tool_use</code> block, <strong>your code runs the tool</strong>, and you send the result back.</p>
+<h3>A working loop</h3>
+<p>The loop is the important part. If you call the API once and print the text, no tool ever runs.</p>
+<pre><code class="language-python">import ast
+import operator
+
+import anthropic
+
+client = anthropic.Anthropic()
+MODEL = &quot;your-model-name&quot;  # use whichever current model you have access to
+MAX_STEPS = 5
+
+SYSTEM = &quot;Use the tools when you need facts or arithmetic. Do not guess numbers.&quot;
+
+TOOLS = [
+    {
+        &quot;name&quot;: &quot;search_web&quot;,
+        &quot;description&quot;: &quot;Search the web and return a short text summary.&quot;,
+        &quot;input_schema&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {&quot;query&quot;: {&quot;type&quot;: &quot;string&quot;}},
+            &quot;required&quot;: [&quot;query&quot;],
+        },
+    },
+    {
+        &quot;name&quot;: &quot;calculate&quot;,
+        &quot;description&quot;: &quot;Evaluate an arithmetic expression such as &#39;84 / 68&#39;.&quot;,
+        &quot;input_schema&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {&quot;expression&quot;: {&quot;type&quot;: &quot;string&quot;}},
+            &quot;required&quot;: [&quot;expression&quot;],
+        },
+    },
+]
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub,
+        ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+def calculate(expression: str) -&gt; str:
+    def ev(node):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.left), ev(node.right))
+        raise ValueError(&quot;unsupported expression&quot;)
+    return str(ev(ast.parse(expression, mode=&quot;eval&quot;).body))
+
+def search_web(query: str) -&gt; str:
+    # Mock data for the demo. Replace with a real search API.
+    return &quot;Germany: about 84 million people. France: about 68 million people. (mock data)&quot;
+
+def run_tool(name: str, args: dict) -&gt; str:
+    try:
+        if name == &quot;calculate&quot;:
+            return calculate(args[&quot;expression&quot;])
+        if name == &quot;search_web&quot;:
+            return search_web(args[&quot;query&quot;])
+        return f&quot;Unknown tool: {name}&quot;
+    except Exception as e:  # return errors to the model so it can recover
+        return f&quot;Tool error: {e}&quot;
+
+messages = [{
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;content&quot;: &quot;How many times larger is Germany&#39;s population than France&#39;s?&quot;,
+}]
+
+for _ in range(MAX_STEPS):
+    response = client.messages.create(
+        model=MODEL, max_tokens=1024, system=SYSTEM, tools=TOOLS, messages=messages
+    )
+    if response.stop_reason != &quot;tool_use&quot;:
+        break
+
+    messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response.content})
+    results = [
+        {&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: b.id, &quot;content&quot;: run_tool(b.name, b.input)}
+        for b in response.content
+        if b.type == &quot;tool_use&quot;
+    ]
+    messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: results})
+else:
+    print(&quot;Stopped: too many tool steps.&quot;)
+
+print(&quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;))
+</code></pre>
+<p>Notice what is <em>not</em> the prompt: the step limit, the error handling, the tool schemas, the loop. That is code around the model, and it decides whether the technique works at all. We&#39;ll come back to this idea in Part 6.</p>
+<h3>When it helps, and the cost</h3>
+<ul>
+<li>Helps: live data, private data, calculations, anything that needs a lookup or an action.</li>
+<li>Costs: one API call per loop step, so latency and cost grow with the number of tool calls. Results also depend heavily on the quality of your tools and their descriptions.</li>
+</ul>
+<h2>Technique 5: Tree of Thoughts (ToT)</h2>
+<p>Source: <a href="https://arxiv.org/abs/2305.10601">Yao et al., 2023</a>.</p>
+<h3>The problem</h3>
+<p>CoT follows one path. If the first step is wrong, the whole chain can fail. Some problems (puzzles, planning, design) need you to try several paths and abandon the dead ends.</p>
+<h3>How it really works</h3>
+<p>Real ToT is <strong>not a single prompt</strong>. It&#39;s a search procedure that calls the model several times:</p>
+<pre><code class="language-python">def tree_of_thoughts(problem, breadth=3, depth=3, keep=2):
+    frontier = [&quot;&quot;]                                   # partial solutions
+    for _ in range(depth):
+        candidates = []
+        for state in frontier:
+            candidates += propose_next_steps(problem, state, n=breadth)   # LLM call
+        scored = [(evaluate(problem, c), c) for c in candidates]          # LLM call
+        frontier = [c for _, c in sorted(scored, reverse=True)[:keep]]
+    return best(frontier)
+</code></pre>
+<p>At each level the model proposes several possible next steps, a model call scores them, and you keep the best few. It&#39;s a breadth-first search where the model is both the generator and the judge.</p>
+<h3>The single-prompt approximation</h3>
+<p>Many people write a one-prompt version: ask for several approaches, score them, then pick one. It&#39;s cheap and often useful for design questions, but it&#39;s a simplification. The model scores its own options in the same pass, with no real search:</p>
+<pre><code class="language-xml">&lt;problem&gt;
+Design a system to detect fraudulent transactions in real time.
+Requirements: catch 95% of fraud, under 100ms latency, under 1% false positives.
+&lt;/problem&gt;
+
+1. Propose at least 3 distinct approaches.
+2. For each, list strengths and weaknesses against the requirements.
+3. Choose one and explain why it beats the others.
+4. Then describe how to implement the chosen approach.
+</code></pre>
+<h3>When it helps, and the cost</h3>
+<ul>
+<li>Helps: problems with several plausible routes and checkable intermediate states.</li>
+<li>Costs: the full algorithm uses many calls per question. Use it only where the value of getting it right justifies that.</li>
+</ul>
+<h2>Technique 6: Re-Reading (RE2)</h2>
+<p>Source: <a href="https://arxiv.org/abs/2309.06275">Xu et al., 2023</a>.</p>
+<h3>The problem</h3>
+<p>Decoder-only models read <strong>left to right</strong>. While the model processes the early tokens of your question, it cannot yet &quot;see&quot; the later ones.</p>
+<h3>How it works</h3>
+<p>RE2 repeats the <strong>question</strong> in the prompt:</p>
+<pre><code>Q: {question}
+Read the question again: {question}
+A: Let&#39;s think step by step.
+</code></pre>
+<p>On the second copy, every token can attend to the full first copy. The paper describes this as giving a unidirectional model a kind of &quot;bidirectional&quot; view of the question. It reports consistent improvements across 14 datasets, with a few exceptions on vanilla ChatGPT, and it stacks with CoT.</p>
+<p>It&#39;s cheap: you pay for the extra copy of the question as input tokens.</p>
+<h3>Related problem: long inputs</h3>
+<p>Re-reading the <em>question</em> is different from &quot;make sure the model remembers the document.&quot; For long inputs, the research that matters is <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a>: models tend to use information at the <strong>beginning and end</strong> of a long context better than information buried in the <strong>middle</strong>. Practical consequences:</p>
+<ul>
+<li><strong>Put the important things at the start or the end.</strong> Instructions and constraints belong in one of those two places, not in the middle of 20 pages of text.</li>
+<li><strong>Put long documents above the question</strong>, and the question after them.</li>
+<li><strong>Ask for quotes first.</strong> For document Q&amp;A, ask the model to extract the relevant quotes, then answer from those quotes. The model first copies the relevant text into recent context, then reasons over it.</li>
+</ul>
+<h3>Counting letters is a different problem</h3>
+<p>&quot;How many r&#39;s are in strawberry?&quot; isn&#39;t a re-reading problem. It&#39;s a <strong>tokenization</strong> problem (see Part 1): the model sees tokens, not letters. The fix is to make the letters visible:</p>
+<pre><code>Spell &quot;strawberry&quot; one letter at a time, separated by hyphens and numbered.
+Then count the r&#39;s.
+</code></pre>
+<h2>Technique 7: CO-STAR</h2>
+<p>CO-STAR is a prompt-structure checklist popularised by Sheila Teo, who used it to win GovTech Singapore&#39;s GPT-4 prompt engineering competition.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Letter</th>
+<th align="left">Meaning</th>
+<th align="left">The question it answers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>C</strong></td>
+<td align="left">Context</td>
+<td align="left">What background does the model need?</td>
+</tr>
+<tr>
+<td align="left"><strong>O</strong></td>
+<td align="left">Objective</td>
+<td align="left">What exactly should it do?</td>
+</tr>
+<tr>
+<td align="left"><strong>S</strong></td>
+<td align="left">Style</td>
+<td align="left">What writing style?</td>
+</tr>
+<tr>
+<td align="left"><strong>T</strong></td>
+<td align="left">Tone</td>
+<td align="left">What attitude?</td>
+</tr>
+<tr>
+<td align="left"><strong>A</strong></td>
+<td align="left">Audience</td>
+<td align="left">Who is it for?</td>
+</tr>
+<tr>
+<td align="left"><strong>R</strong></td>
+<td align="left">Response</td>
+<td align="left">What format should the output take?</td>
+</tr>
+</tbody></table>
+<h3>Why it helps</h3>
+<p>The model doesn&#39;t care about the letters or the headings. It helps <strong>you</strong>: it stops you from leaving things unspecified, and every unspecified thing is something the model fills in with whatever is most probable. That&#39;s the same lesson as Part 2&#39;s &quot;vague label vs. definition.&quot;</p>
+<pre><code class="language-text"># CONTEXT
+I&#39;m building an educational platform that teaches machine learning to beginners.
+
+# OBJECTIVE
+Write the introduction for a post titled &quot;How Neural Networks Learn&quot;.
+
+# STYLE
+Clear and analogical: explain with real-world comparisons.
+
+# TONE
+Friendly and encouraging. Avoid intimidating jargon.
+
+# AUDIENCE
+People with no machine learning background.
+
+# RESPONSE
+2-3 paragraphs of markdown, opening with an engaging first sentence.
+</code></pre>
+<h3>Cost</h3>
+<p>A longer prompt. For simple queries it&#39;s overkill. For anything you&#39;ll reuse or hand to a teammate, it pays for itself in fewer retries.</p>
+<h2>Technique 8: Few-Shot Examples</h2>
+<h3>The problem</h3>
+<p>Vague tasks give inconsistent output. &quot;Summarize this&quot; doesn&#39;t say how long, how formal, or what to keep.</p>
+<h3>How it works</h3>
+<p>Examples don&#39;t teach the model new facts. They <strong>show it the shape of a good answer</strong>: format, length, style. It infers the pattern and continues it.</p>
+<pre><code class="language-xml">&lt;examples&gt;
+  &lt;example&gt;
+    &lt;input&gt;The global economy entered recession in Q3 2024&lt;/input&gt;
+    &lt;summary&gt;Economic downturn started Q3 2024&lt;/summary&gt;
+  &lt;/example&gt;
+  &lt;example&gt;
+    &lt;input&gt;New AI regulations in the EU require transparency in model training data&lt;/input&gt;
+    &lt;summary&gt;EU mandates AI training-data transparency&lt;/summary&gt;
+  &lt;/example&gt;
+&lt;/examples&gt;
+
+Summarize in the same style:
+&lt;input&gt;Tesla&#39;s new plant increased capacity by 40% while cutting costs&lt;/input&gt;
+</code></pre>
+<h3>The trap: examples pull the output toward themselves</h3>
+<p>The model copies what it sees. If every example has the same length, opening, and structure, the outputs will too, which makes responses <strong>more generic and more like your examples than like the task</strong>.</p>
+<ul>
+<li>Use a <strong>small set</strong> (a handful, not dozens).</li>
+<li>Make them <strong>different from each other</strong> in length, topic, and structure, so the shared pattern is the thing you actually want.</li>
+<li>Include at least one <strong>awkward or edge-case</strong> example if edge cases matter.</li>
+<li>Check that your examples aren&#39;t leaking their content (&quot;Tesla&quot; appearing in an unrelated summary is a sign).</li>
+</ul>
+<h2>Technique 9: Telling the Model What to Do When It Doesn&#39;t Know</h2>
+<h3>The problem</h3>
+<p>Ask &quot;Can your product sync with Notion?&quot; and give no information about Notion. The most likely continuation of a helpful-assistant answer is a confident &quot;yes&quot; or a confident invented detail.</p>
+<h3>What to do</h3>
+<p>&quot;Don&#39;t make things up&quot; is a weak instruction on its own: it names the behavior but doesn&#39;t give the model anything else to say. Instead, <strong>give it a valid way out</strong>, a specific thing to do in the &quot;I don&#39;t know&quot; case:</p>
+<pre><code class="language-xml">You answer questions about our product using only the &lt;context&gt; below.
+
+If the answer is not in the context, reply exactly:
+&quot;I don&#39;t have that information. Please contact support@example.com.&quot;
+
+Do not guess features, prices, or integrations.
+
+&lt;context&gt;
+Our product supports: real-time collaboration, version history, and export to PDF.
+&lt;/context&gt;
+
+&lt;question&gt;Can your product sync with Notion?&lt;/question&gt;
+</code></pre>
+<p>Why I think this works: when the model has a sanctioned, specific &quot;I don&#39;t know&quot; response with a known wording, that response becomes a high-probability continuation in exactly the situation where it should be used. (That&#39;s my mechanistic intuition, not a result from a paper. Test it on your own cases.)</p>
+<h2>Technique 10: Stop Sequences</h2>
+<p>A stop sequence isn&#39;t part of the prompt text. It&#39;s an <strong>API parameter</strong>: when the model generates that exact string, generation stops.</p>
+<pre><code class="language-python">response = client.messages.create(
+    model=MODEL,
+    max_tokens=500,
+    stop_sequences=[&quot;\n\n---&quot;],   # name varies by provider (&quot;stop&quot; in some APIs)
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Give exactly 3 code review tips as bullets.&quot;}],
+)
+</code></pre>
+<p class="keep-with-next">Use it to:</p>
+<ul>
+<li>cut off rambling after the part you need,</li>
+<li>stop at a delimiter in structured output,</li>
+<li>stop a few-shot-style completion from inventing the next &quot;example.&quot;</li>
+</ul>
+<p>Check your provider&#39;s docs: parameter names differ, and some reasoning models restrict or ignore it.</p>
+<h2>Technique 11: Fighting Mode Collapse (Verbalized Sampling)</h2>
+<p>Source: <a href="https://arxiv.org/abs/2510.01171">Zhang et al., 2025</a>.</p>
+<h3>The problem</h3>
+<p>After alignment training (Part 1), models drift toward <strong>safe, typical, predictable</strong> outputs. Ask for five jokes about cats and you often get one joke template five times. That hurts brainstorming, creative writing, and synthetic-data generation.</p>
+<p>The paper argues that a cause is <strong>typicality bias in preference data</strong>: human raters tend to prefer familiar-sounding text, so the training pushes the model toward the typical answer.</p>
+<h3>The fix</h3>
+<p>Instead of asking for <strong>one</strong> answer, ask for <strong>several answers with their probabilities</strong>:</p>
+<pre><code>Generate 5 distinct answers to the question below, and for each one, state how
+likely you think it is (a probability from 0 to 1). Pick from across the range,
+not just the most typical ones.
+
+Question: Suggest a name for a note-taking app for developers.
+</code></pre>
+<p>The model has to produce a spread instead of collapsing onto the single most typical answer. The paper reports 1.6 to 2.1 times more diversity in creative writing compared with direct prompting, without hurting factual accuracy or safety, and that more capable models benefit more.</p>
+<p>Use it when you want <strong>variety</strong> (ideas, personas, test data), not when there&#39;s a single right answer.</p>
+<h2>What Changed: Thinking Models</h2>
+<p>Newer models can <strong>reason internally before they answer</strong>: OpenAI&#39;s reasoning models, Claude with extended thinking, Gemini&#39;s thinking modes, and others. This changes how several techniques above should be used.</p>
+<ul>
+<li><strong>The thinking isn&#39;t free.</strong> Thinking tokens are generally billed as output tokens, even when the provider hides or summarizes them. A &quot;thinking&quot; call can cost much more than the visible answer suggests.</li>
+<li><strong>Some techniques become less necessary.</strong> CoT, CoD, and RE2 all work by making the model write intermediate work. A reasoning model already does that. Provider guidance for these models often advises keeping prompts simple and not forcing step-by-step instructions. Check your provider&#39;s current docs, and <strong>measure</strong> instead of assuming.</li>
+<li><strong>Other techniques are unaffected.</strong> ReAct and tool use, retrieval, clear context, few-shot examples, output format, and &quot;what to do when you don&#39;t know&quot; all give the model <em>information or constraints</em>, not just more thinking room. A reasoning model can&#39;t invent facts it doesn&#39;t have.</li>
+</ul>
+<p>The mental model: techniques that <strong>add computation</strong> matter less as models reason on their own. Techniques that <strong>add information or constraints</strong> keep mattering. Part 6 is about the second kind.</p>
+<h3>Prompts written for older models can work against newer ones</h3>
+<p>One thing I keep running into when people upgrade models: they bring their old prompt along untouched, and things actually get <em>worse</em>. Newer models follow instructions much more literally than older ones did, so the tricks we used to write around old model quirks start backfiring:</p>
+<ul>
+<li><strong>Shouting stops working.</strong> On older models, writing <code>CRITICAL: You MUST...</code> or <code>NEVER do X</code> was sometimes the only way to get them to listen. On newer models, stacking those words makes the model over-trigger tools or turn overly cautious. The flip side is also true: soft hedges like &quot;try to include a summary if possible&quot; get read literally as &quot;this is optional.&quot; Saying what you actually want once, in plain language, with the reason behind it, works better.</li>
+<li><strong>Step-by-step prompts duplicate the work.</strong> If a model already thinks internally, telling it to &quot;think step by step&quot; or fill out a <code>&lt;scratchpad&gt;</code> often makes it write its reasoning out a second time in the visible output—you pay for those tokens twice. If you want more or less reasoning, that&#39;s a model setting (like effort or reasoning depth), not a sentence in the prompt.</li>
+<li><strong>Rigid scripts get in the way.</strong> A 10-step <code>STEP 1, STEP 2</code> checklist was helpful when models couldn&#39;t plan well. For judgment tasks on newer models, the model&#39;s own plan often beats a hand-written script. Keep numbered steps only when the exact order genuinely matters.</li>
+<li><strong>&quot;Don&#39;t do X&quot; lists can backfire.</strong> Rules that protect real business logic (&quot;never issue a refund over $50&quot;) belong in the prompt, along with <em>why</em>. But long lists of style bans (&quot;don&#39;t start with &#39;Certainly&#39;&quot;, &quot;never use buzzwords&quot;) written for an older model&#39;s habits can actually prime those exact words. It&#39;s usually cleaner to describe the style you <em>do</em> want.</li>
+<li><strong>Old examples carry old habits.</strong> Remember from earlier: examples are the strongest signal in a prompt. If your few-shot examples were written for an older model, they quietly freeze that older model&#39;s length and tone into the new one.</li>
+</ul>
+<p>A simple question I use when reviewing an old prompt: <strong>could the model already know this?</strong> Keep everything only <em>you</em> know—your audience, your product, your tool contracts, and the reasons behind your rules. Cut generic reminders (&quot;be accurate and helpful&quot;) and old workarounds that you no longer need. The goal isn&#39;t to make the prompt shorter; it&#39;s to stop fighting the model with yesterday&#39;s fixes.</p>
+<h2>Putting It Together: A Code Review Prompt</h2>
+<p>Let&#39;s combine CO-STAR (structure), a grounded checklist (self-critique with something to check against), and a &quot;way out.&quot;</p>
+<pre><code class="language-xml"># CONTEXT
+We&#39;re reviewing a pull request for our payment service. Security is critical.
+This code goes to production.
+
+# OBJECTIVE
+Find real security, correctness, and reliability problems in the code below.
+
+# STYLE
+Technical and direct.
+
+# AUDIENCE
+The backend engineer who wrote it.
+
+# RESPONSE
+Markdown with sections: Security, Correctness, Reliability.
+Rate each issue Critical, Major, or Minor and quote the line it refers to.
+If you are not sure something is a problem, put it under &quot;Questions&quot; instead
+of claiming it is a bug.
+
+Before answering, check each issue against this list:
+- Is it visible in the code I was given, or am I assuming something?
+- Would the library&#39;s default behavior already prevent it?
+
+&lt;code_to_review&gt;
+def process_payment(user_id, amount, card_token):
+    logger.info(f&quot;Processing payment: {user_id} - {amount} - {card_token}&quot;)
+    response = requests.post(
+        &quot;https://payment-api.example.com/charge&quot;,
+        json={&quot;user&quot;: user_id, &quot;amount&quot;: amount, &quot;token&quot;: card_token},
+        timeout=5,
+    )
+    return response.json()
+&lt;/code_to_review&gt;
+</code></pre>
+<p class="keep-with-next">Real issues a good review should find:</p>
+<ul>
+<li><strong>Critical:</strong> the card token is written to the logs.</li>
+<li><strong>Major:</strong> no status check (<code>raise_for_status()</code>) or error handling, so a failed charge may be parsed as if it succeeded.</li>
+<li><strong>Major:</strong> no idempotency key, so a retry after a timeout could double-charge a customer.</li>
+<li><strong>Minor:</strong> no validation of <code>amount</code> (negative values, currency precision).</li>
+</ul>
+<p>And one thing a model will sometimes claim that is <strong>not</strong> a bug: &quot;missing SSL verification.&quot; <code>requests</code> verifies TLS certificates by default. The lesson isn&#39;t about this snippet: <strong>models flag non-issues with total confidence, so check a review against the code.</strong> That&#39;s why the prompt asks the model to question itself against a list, and gives it a &quot;Questions&quot; section as an out.</p>
+<h2>Summary: Which Technique for Which Problem</h2>
+<table>
+<thead>
+<tr>
+<th align="left">What&#39;s failing</th>
+<th align="left">Try</th>
+<th align="left">Extra cost</th>
+<th align="left">Watch out for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Multi-step reasoning</td>
+<td align="left">CoT</td>
+<td align="left">More output tokens</td>
+<td align="left">A wrong step can propagate</td>
+</tr>
+<tr>
+<td align="left">Same, but cost matters</td>
+<td align="left">CoD</td>
+<td align="left">Few extra tokens</td>
+<td align="left">Test on your model; smaller models may do worse</td>
+</tr>
+<tr>
+<td align="left">Errors you can detect</td>
+<td align="left">Self-critique with real feedback</td>
+<td align="left">About 2x tokens</td>
+<td align="left">Self-critique alone often rubber-stamps</td>
+</tr>
+<tr>
+<td align="left">Needs outside facts or actions</td>
+<td align="left">ReAct / tool use</td>
+<td align="left">One call per step</td>
+<td align="left">Tool quality; needs a step limit</td>
+</tr>
+<tr>
+<td align="left">Several possible routes</td>
+<td align="left">ToT</td>
+<td align="left">Many calls (full version)</td>
+<td align="left">Single-prompt version is only an approximation</td>
+</tr>
+<tr>
+<td align="left">Misses details in input</td>
+<td align="left">RE2, placement, quote-first</td>
+<td align="left">Small</td>
+<td align="left">Doesn&#39;t fix tokenization issues</td>
+</tr>
+<tr>
+<td align="left">Inconsistent output</td>
+<td align="left">CO-STAR, few-shot</td>
+<td align="left">Longer prompt</td>
+<td align="left">Examples pull outputs toward themselves</td>
+</tr>
+<tr>
+<td align="left">Hallucination</td>
+<td align="left">Give it a way out + ground it in sources</td>
+<td align="left">Small</td>
+<td align="left">Test with questions it can&#39;t answer</td>
+</tr>
+<tr>
+<td align="left">Repetitive outputs</td>
+<td align="left">Verbalized sampling</td>
+<td align="left">More output tokens</td>
+<td align="left">Not for tasks with one right answer</td>
+</tr>
+</tbody></table>
+<h2>The Deeper Point</h2>
+<p>All of these work for the same reason: <strong>they change what is in the model&#39;s context when it writes the answer.</strong> More intermediate tokens, a better order, outside facts, a clear shape, a safe exit.</p>
+<p class="keep-with-next">Your job as a prompt engineer:</p>
+<ol>
+<li><strong>Diagnose</strong> what is failing.</li>
+<li><strong>Choose</strong> the technique that changes the right thing.</li>
+<li><strong>Measure</strong> whether it helped on your task, with your model.</li>
+<li><strong>Re-measure</strong> when the model changes, because it will.</li>
+</ol>
+<p>Step 3 is the one almost everyone skips. In Part 4 we&#39;ll deal with what these techniques cost and how to automate the search for good prompts.</p>
+
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-4">
+    <header class="chapter-header">
+      <div class="chapter-label">Chapter 04</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">Cost and Automation</h1>
+      <p class="chapter-lead">Caching, cascades, compression, and automating prompt optimization with DSPy.</p>
+    </header>
+    <div class="chapter-body">
+      <p>In <a href="#chapter-3">Part 3</a>, we looked at techniques that make prompts more effective: CoT, ReAct, Tree of Thoughts, and others. Most of them work by <strong>spending more tokens</strong>: more reasoning, more calls, more context.</p>
+<p class="keep-with-next">That&#39;s fine for a prototype. In production, tokens are money and latency. This post covers two things:</p>
+<ol>
+<li><strong>Cost and efficiency:</strong> how to make a working prompt cheaper without breaking it.</li>
+<li><strong>Automation:</strong> how to stop tuning prompts by hand, using DSPy.</li>
+</ol>
+<blockquote>
+<p><strong>A note on numbers.</strong> Model prices change every few months, and any dollar figure I put here would be out of date soon. So the cost examples use <strong>relative units</strong> (a small model costs 1 unit, a large one costs 20). Plug in your provider&#39;s current prices. Where I quote a result from a paper, I link the paper.</p>
+</blockquote>
+<h2>First: You Can&#39;t Optimize What You Don&#39;t Measure</h2>
+<p>Every technique below trades something (accuracy, latency, complexity) for lower cost. If you can&#39;t measure quality, you can&#39;t tell whether the trade was good. A cheaper prompt that quietly gets 10% worse is not a saving.</p>
+<p>So before optimizing cost, have at least a small set of real inputs with known good outputs, and a way to score a prompt against it. Part 5 is entirely about building that. For now, assume you have one.</p>
+<h2>Section A: Cost and Efficiency</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-4-1-prompt-caching.svg" alt="Prompt caching prefix hit versus prefix miss" /><figcaption>Prompt caching prefix hit versus prefix miss</figcaption></figure>
+<h3>Step 0: See where the tokens go</h3>
+<p class="keep-with-next">Per request, you pay for:</p>
+<ul>
+<li><strong>Input tokens:</strong> system prompt, examples, retrieved documents, conversation history, the user&#39;s message.</li>
+<li><strong>Output tokens:</strong> the answer, plus any reasoning you ask for. Providers usually charge more per output token than per input token.</li>
+<li><strong>Hidden reasoning tokens:</strong> on reasoning models, billed like output (Part 3).</li>
+</ul>
+<p>Log token counts per request and look at the distribution. Often most of the bill is a few things: a very long system prompt repeated on every call, a huge retrieved context, or reasoning on queries that didn&#39;t need it. Fix the big item first.</p>
+<p>One mental shift helps before you start cutting: <strong>measure cost per completed task, not cost per token.</strong> A pricier model that solves a problem in two turns can easily be cheaper than a small model that takes eight turns and still gets it wrong—because a failed attempt still bills its tokens, plus the retry. And in multi-turn agent loops, input cost grows roughly with the <em>square</em> of the turn count: every new turn resends the system prompt, tools, and every previous turn, so turn 1 gets billed over and over again.</p>
+<h3>Technique 1: Prompt caching (provider side)</h3>
+<p>Many providers can <strong>cache the processed prefix of your prompt</strong>. If the beginning of your prompt is identical across requests, the repeated part is billed at a discount, and providers often advertise lower latency too. Measure that second claim yourself. When I measured it on a production voice agent, about 98% of requests hit the cache and the first reply was still only about 70 ms faster at the median (1,163 ms vs 1,235 ms), because the reply itself is generated fresh on every call. A cache hit means the model doesn&#39;t re-read the prompt. It doesn&#39;t skip generating the answer. Details differ by provider (minimum prefix length, how long entries live, whether you mark cache points explicitly or it&#39;s automatic), so read your provider&#39;s docs.</p>
+<p>The part that&#39;s yours to control is <strong>prompt layout</strong>:</p>
+<pre><code>[ static: system prompt, rules, tool definitions, few-shot examples ]   &lt;- cacheable prefix
+[ dynamic: retrieved docs, conversation, the user&#39;s question ]          &lt;- changes every call
+</code></pre>
+<p>Put everything that doesn&#39;t change <strong>first</strong> and everything that does <strong>last</strong>. If you put a timestamp or the user&#39;s name at the top of the system prompt, the prefix is different every time and the cache never hits.</p>
+<p class="keep-with-next">There are a few subtle ways prompt caching can quietly go wrong in production:</p>
+<ul>
+<li><p><strong>Writes cost more than normal input.</strong> Caching isn&#39;t free to set up. On Anthropic&#39;s API, for instance, writing to a 5-minute cache costs 1.25× normal input (and 2× for a 1-hour cache), while reading from it is a small fraction of the input price. That means a 5-minute cache breaks even after two requests, and a 1-hour cache needs at least three. If your prompt ends with unique per-request data (like a user&#39;s question or freshly retrieved rows) and you cache the whole thing, you pay the write premium on bytes that will never be read again. Mark the end of the <em>shared</em> part instead—and if the start of your prompt changes on every call, leave caching off.</p>
+</li>
+<li><p><strong>Silent cache-breakers.</strong> When a cache breaks, nothing throws an error—your requests still succeed, and your bill just quietly climbs. Common causes are <code>datetime.now()</code> or a request ID inside the system prompt, JSON keys serialized in a different order, or a tool list that changes per user. Because providers typically process <code>tools</code>, then <code>system</code>, then <code>messages</code>, changing a single tool invalidates everything after it. Changing thinking or effort settings mid-conversation does the same to the message cache.</p>
+</li>
+<li><p><strong>Check the usage logs, not just the code.</strong> In a healthy multi-turn loop, cache reads should cover almost all of the prior conversation and cache writes should be roughly one new turn. One gotcha when reading logs: <code>input_tokens</code> often reports only the <em>uncached</em> tail, so the real prompt size is uncached input + cache writes + cache reads.</p>
+</li>
+</ul>
+<p>This also fits what we saw in Part 3 about placement: instructions at the start, the question at the end.</p>
+<p>Cost: almost nothing. Risk: low, as long as you verify hits in your usage logs. Do this first.</p>
+<h3>Technique 2: Response caching (your side)</h3>
+<p>If you&#39;ve already answered this exact question, don&#39;t ask again.</p>
+<pre><code>key = sha256(model + system_prompt + user_message + relevant_params)
+if key in cache: return cache[key]
+result = call_llm(...)
+cache[key] = result
+</code></pre>
+<p class="keep-with-next">Things that bite:</p>
+<ul>
+<li><strong>Different wording, different key.</strong> &quot;What is photosynthesis?&quot; and &quot;Explain photosynthesis&quot; don&#39;t match. A <strong>semantic cache</strong> (embed the query, reuse the answer if a stored query is close enough) widens the hit rate but can return a wrong answer for a <em>similar-looking</em> question. Use a strict similarity threshold and only on tasks where near-duplicates really have the same answer.</li>
+<li><strong>Invalidation.</strong> News answers go stale in minutes; &quot;what&#39;s the capital of France&quot; doesn&#39;t. Set a lifetime per use case.</li>
+<li><strong>Personalization.</strong> If the answer depends on the user, the user must be part of the key. Otherwise one user sees another&#39;s answer.</li>
+<li><strong>Prompt changes.</strong> Include a prompt version in the key, or a new prompt will serve old answers.</li>
+</ul>
+<p>How often it hits depends entirely on your traffic. Measure your repeat rate before building this.</p>
+<h3>Technique 3: Shorter prompts and shorter outputs</h3>
+<p>The cheapest token is the one you don&#39;t send. That said, once your prefix is cached, <strong>what really drives the bill isn&#39;t prompt length—it&#39;s the extra actions your prompt triggers.</strong></p>
+<ul>
+<li><p><strong>Look for lines that cause extra work, not just extra words.</strong> A few extra sentences in a cached system prompt are nearly free. An instruction that makes the model run an extra tool call is not. In Anthropic&#39;s published cost breakdowns, a single extra tool round added roughly a third to per-case cost; a line saying &quot;verify twice&quot; added about 48% through duplicate lookups, and &quot;be maximally thorough&quot; added about 39% through unneeded tool calls.</p>
+</li>
+<li><p><strong>Shape the output in the prompt, not with <code>max_tokens</code>.</strong> Ask for the exact format you want (a label, JSON with named fields, or a short example) and use <a href="#chapter-3">Chain of Draft</a> instead of full CoT where it holds up. It&#39;s tempting to lower <code>max_tokens</code> to force shorter answers, but <code>max_tokens</code> is a <strong>safety backstop, not a length dial</strong>—the model never sees it, so hitting it just cuts the response off mid-thought. In Anthropic&#39;s coding runs, tight caps cut off a large share of attempts and didn&#39;t improve cost per solved task. Keep <code>max_tokens</code> high enough that normal runs never hit it.</p>
+</li>
+<li><p><strong>Don&#39;t send what the model doesn&#39;t need.</strong> Retrieve three relevant passages, not thirty, and downscale images to the resolution the task actually needs.</p>
+</li>
+<li><p><strong>Be careful with clearing history in long loops.</strong> Deleting old tool results mid-session feels like it should save money, but it rewrites the cached prefix—in Anthropic&#39;s published test, clearing old results actually cost more than it saved. It&#39;s useful when you&#39;re running out of context window, not as a cost lever. Summarizing and continuing (compaction) only paid off on genuinely long sessions (cutting roughly a third off the bill there, and saving nothing on short ones).</p>
+</li>
+</ul>
+<h4>Automatic compression: LLMLingua</h4>
+<p><a href="https://arxiv.org/abs/2310.05736">LLMLingua</a> (Microsoft) uses a small language model to decide which tokens of a long prompt carry information and drops the rest, keeping the original order. The paper reports up to <strong>20x compression with little performance loss</strong> on its benchmarks (GSM8K, BBH, ShareGPT, Arxiv-March23).</p>
+<p>Treat that as a ceiling, not an expectation. Compressed prompts are no longer readable to a human, they can drop a constraint that matters, and compression adds its own latency and compute. It makes the most sense for <strong>long contexts you don&#39;t control</strong> (retrieved documents, long chat history) in <strong>high-volume</strong> or <strong>batch</strong> jobs. For a short, carefully written instruction prompt, trimming by hand is safer. Always compare quality before and after on your own data.</p>
+<h3>Technique 4: Prompt adaptation (send only what each query needs)</h3>
+<p>The <a href="https://arxiv.org/abs/2305.05176">FrugalGPT paper</a> groups cost-saving strategies into three types: <strong>prompt adaptation</strong>, <strong>LLM approximation</strong>, and <strong>LLM cascade</strong>. We&#39;ll cover all three.</p>
+<p>Prompt adaptation means shrinking or tailoring the prompt per query. The common version is <strong>dynamic few-shot selection</strong>:</p>
+<pre><code>Without adaptation: every query carries the same 10 examples.
+With adaptation:    embed the new query, retrieve the 3 most similar stored examples,
+                    and put only those in the prompt.
+</code></pre>
+<p>You send fewer tokens, and the examples that remain are more relevant, which can improve quality as well as cost. (Remember from Part 3 that examples pull outputs toward themselves. Relevant ones pull in a useful direction.) A related trick is <strong>batching</strong>: sending several short queries in one prompt so the shared instructions and examples are paid for once. Check quality when you batch, since long multi-item outputs can drift.</p>
+<h3>Technique 5: Model cascade and routing</h3>
+<p>Not every request is hard. If a small model handles most of them correctly, paying for a large model on all of them is waste.</p>
+<p><strong>Cascade:</strong> try the cheap model first, check the answer, and escalate to a stronger model only if the check fails.</p>
+<pre><code class="language-python">def answer_with_cascade(prompt, tiers):
+    for model, accept in tiers:           # cheapest first
+        response = call(model, prompt)
+        if accept(response):              # a check you can trust
+            return response
+    return response                       # the last (strongest) tier&#39;s answer
+</code></pre>
+<p><strong>Router:</strong> classify the query up front and send it straight to the right model. Cheaper than a cascade when the classification is reliable, but you need a good classifier.</p>
+<h4>What the cost looks like</h4>
+<p>Suppose a small model costs <strong>1 unit</strong> per request and a large model costs <strong>20 units</strong>. Suppose the small model&#39;s answers are accepted 80% of the time (an assumption, which you must measure). <strong>Every query pays for the small model first</strong>, and 20% also pay for the large one:</p>
+<pre><code>Always large:   20 units per request
+Cascade:        1 + (0.20 x 20) = 5 units per request   (about 75% cheaper)
+</code></pre>
+<p>The saving comes entirely from the acceptance rate and from your check being right. FrugalGPT reports, on its experiments, matching the best single model (GPT-4 at the time) with up to 98% less cost, or improving accuracy by 4% at the same cost. Those are best-case numbers from specific datasets.</p>
+<h4>The hard part: deciding when to escalate</h4>
+<p>A cascade is only as good as its <code>accept</code> check. Signals that work:</p>
+<ul>
+<li><strong>Hard validators.</strong> Valid JSON? Matches the schema? Code compiles and passes tests? A value in the allowed set? These are cheap and reliable. Use them whenever you can.</li>
+<li><strong>A verifier.</strong> A second (small) model or a rule set that checks the answer against the source or a rubric.</li>
+<li><strong>Token log-probabilities</strong>, where your provider exposes them. Low confidence in the key tokens is a signal to escalate.</li>
+<li><strong>Self-consistency.</strong> Sample the cheap model a few times and escalate if the samples disagree. This works, but it multiplies the cheap tier&#39;s cost by the number of samples.</li>
+</ul>
+<p class="keep-with-next">Signals that look reasonable and aren&#39;t:</p>
+<ul>
+<li><strong>The model&#39;s own stated confidence.</strong> &quot;I&#39;m 95% sure&quot; is poorly calibrated.</li>
+<li><strong>Response length.</strong> Longer does not mean more correct.</li>
+</ul>
+<p>Other caveats: a cascade adds latency (extra calls), different models fail in different ways, and your threshold must be calibrated on a labeled set. Log which tier answered, and watch the escalation rate over time.</p>
+<p class="keep-with-next">A few things that surprised me when looking at real production cost data:</p>
+<ul>
+<li><strong>Try lowering reasoning effort before switching to a smaller model.</strong> If your model has an effort or reasoning-depth setting, turning it down is often a cleaner tradeoff than swapping models. In Anthropic&#39;s published runs, research-style tasks barely lost accuracy at <code>low</code> effort while dropping cost per task by a third to a half. On harder coding tasks, each step down traded a few points of pass rate for a big drop in cost—and if you have an automated checker (like a test suite), running everything at low effort and re-running only the failures at high effort matched the high-effort pass rate for a little over half the cost.</li>
+<li><strong>The hardest 10% of tasks decide your bill.</strong> On easy, typical requests, almost every model looks fine and the cheapest one looks like a bargain. The real cost shows up in the hard tail where a cheap model loops or fails. In one 20-problem research run Anthropic published, just two problems accounted for 43% of the total spend.</li>
+<li><strong>Multi-model setups only win in two shapes.</strong> Splitting work across two models usually pays off either when a cheap model runs the loop and asks a stronger model for help on hard decisions, or when a strong planner farms out many independent chunks to cheap workers. If the task is one dependent chain, a single stronger model at lower effort usually beats the handoff overhead. Also worth knowing: parallel workers that start at the exact same moment don&#39;t share a prompt cache, because a cache entry only becomes readable once the first response starts streaming.</li>
+<li><strong>If nobody is waiting, use the Batch API.</strong> For evals, backfills, or nightly jobs, most providers offer an async batch tier—typically 50% off every token, stacked on top of prompt caching, in exchange for results arriving within 24 hours.</li>
+</ul>
+<h3>Technique 6: Distillation and fine-tuning a smaller model</h3>
+<p>If you have a stable, high-volume task that a big model handles well, you can <strong>train a smaller model to imitate it</strong> (FrugalGPT&#39;s &quot;LLM approximation&quot; idea). The shape of the process:</p>
+<ol>
+<li><strong>Run the big model in production and log</strong> inputs and outputs (check that your data policy and the provider&#39;s terms allow using them for training).</li>
+<li><strong>Fine-tune a smaller model</strong> on the good examples, with the same evaluation set you use for prompts.</li>
+<li><strong>Compare</strong> it with the big model on held-out data. Only continue if it meets your quality bar.</li>
+<li><strong>Shift traffic gradually</strong>: a small share first, then more, watching quality and user feedback.</li>
+</ol>
+<p>It pays off when volume is high, the task is narrow, and requirements are stable. It&#39;s a poor fit when volume is low (training and maintenance cost more than you&#39;d save), when the task keeps changing (your tuned model goes stale), or when you can&#39;t afford any quality loss. And as always: without an evaluation set, you can&#39;t know if the small model is good enough.</p>
+<h3>Section A Summary</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Technique</th>
+<th align="left">Typical effort</th>
+<th align="left">Where the saving comes from</th>
+<th align="left">Main risk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Prompt caching (provider)</td>
+<td align="left">Low</td>
+<td align="left">Discounted repeated prefix</td>
+<td align="left">Write premium on unique tails; silent cache-breakers</td>
+</tr>
+<tr>
+<td align="left">Batch API (async jobs)</td>
+<td align="left">Low</td>
+<td align="left">~50% off all tokens (stacks with cache)</td>
+<td align="left">Async only (up to 24h); no interactive loops</td>
+</tr>
+<tr>
+<td align="left">Response caching</td>
+<td align="left">Low-medium</td>
+<td align="left">Skipped calls</td>
+<td align="left">Stale or wrong-user answers</td>
+</tr>
+<tr>
+<td align="left">Trim actions and output shape</td>
+<td align="left">Low</td>
+<td align="left">Fewer tool rounds and output tokens</td>
+<td align="left">Dropping a needed rule; re-test</td>
+</tr>
+<tr>
+<td align="left">Compression (LLMLingua)</td>
+<td align="left">Medium</td>
+<td align="left">Fewer input tokens</td>
+<td align="left">Lost constraints; unreadable prompt</td>
+</tr>
+<tr>
+<td align="left">Prompt adaptation</td>
+<td align="left">Medium</td>
+<td align="left">Fewer, better examples</td>
+<td align="left">Retrieval quality</td>
+</tr>
+<tr>
+<td align="left">Effort sweep / cascade / routing</td>
+<td align="left">Medium-high</td>
+<td align="left">Lower effort or cheaper model on easy cases</td>
+<td align="left">Bad accept check; tail failures; added latency</td>
+</tr>
+<tr>
+<td align="left">Distillation / fine-tuning</td>
+<td align="left">High</td>
+<td align="left">Much cheaper per call</td>
+<td align="left">Quality loss; staleness; data policy</td>
+</tr>
+</tbody></table>
+<p><strong>Suggested order:</strong> free wins first (measure, prompt caching, cut action-triggering prompt cruft, batch async work, response caching), then tradeoffs (effort sweep, cascade/model swap, fine-tuning). Don&#39;t sum overlapping ceilings: caching a document and deleting it claim the same tokens.</p>
+<h2>Section B: Automation With DSPy</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-4-2-dspy-loop.svg" alt="The DSPy automated prompt optimization loop" /><figcaption>The DSPy automated prompt optimization loop</figcaption></figure>
+<h3>The problem</h3>
+<p class="keep-with-next">You wrote a prompt, tested it, found a failure, tweaked the wording, tested again. It works, until you:</p>
+<ul>
+<li>switch to another model, and the prompt behaves differently,</li>
+<li>add a new case, and a tweak that fixed it breaks an old one,</li>
+<li>or need to explain to a teammate why the prompt says what it says.</li>
+</ul>
+<p>Hand-tuning is slow, and it isn&#39;t systematic. <a href="https://dspy.ai">DSPy</a> treats this as an <strong>optimization problem</strong>: you describe the task and a way to score it, and a program searches for prompts (and examples) that score well.</p>
+<blockquote>
+<p>DSPy&#39;s API has changed over time. Older tutorials use calls such as <code>dspy.OpenAI(...)</code> and <code>dspy.settings.configure(...)</code>; the current docs use <code>dspy.LM(...)</code> and <code>dspy.configure(...)</code>, as below. Pin your version and check the docs.</p>
+</blockquote>
+<h3>The core ideas</h3>
+<ol>
+<li><strong>Signatures</strong> describe <em>what</em> the step does: inputs and outputs, not wording.</li>
+<li><strong>Modules</strong> describe <em>how</em>: <code>dspy.Predict</code>, <code>dspy.ChainOfThought</code>, <code>dspy.ReAct</code>, or your own composition of them.</li>
+<li><strong>A metric</strong> defines what &quot;good&quot; means, as code.</li>
+<li><strong>Optimizers</strong> (older docs call them teleprompters) search for better prompts and demonstrations, given your data and metric.</li>
+</ol>
+<h3>Setup and a signature</h3>
+<pre><code class="language-python">import dspy
+
+lm = dspy.LM(&quot;openai/&lt;your-small-model&gt;&quot;, api_key=&quot;YOUR_API_KEY&quot;)  # &quot;provider/model&quot;
+dspy.configure(lm=lm)
+</code></pre>
+<p class="keep-with-next">A signature can be a string:</p>
+<pre><code class="language-python">qa = dspy.Predict(&quot;question -&gt; answer&quot;)
+print(qa(question=&quot;What is 2+2?&quot;).answer)
+</code></pre>
+<p class="keep-with-next">or a class, which lets you add a description and types:</p>
+<pre><code class="language-python">from typing import Literal
+
+class ClassifyEmail(dspy.Signature):
+    &quot;&quot;&quot;Classify an email as spam or not_spam.&quot;&quot;&quot;
+    subject: str = dspy.InputField()
+    body: str = dspy.InputField()
+    label: Literal[&quot;spam&quot;, &quot;not_spam&quot;] = dspy.OutputField()
+</code></pre>
+<p>Modules then wrap the signature with a strategy. <code>dspy.ChainOfThought(ClassifyEmail)</code> is Technique 1 from Part 3, applied by changing one word. Swapping strategies without rewriting prompt text is a big part of DSPy&#39;s appeal.</p>
+<h3>A complete example: email classifier</h3>
+<pre><code class="language-python"># 1. Data. Mark which fields are inputs.
+examples = [
+    dspy.Example(subject=&quot;Limited time offer!&quot;, body=&quot;Buy now for 50% off&quot;, label=&quot;spam&quot;),
+    dspy.Example(subject=&quot;Meeting tomorrow at 2pm&quot;, body=&quot;Please confirm&quot;, label=&quot;not_spam&quot;),
+    # ... many more real, labeled examples
+]
+examples = [e.with_inputs(&quot;subject&quot;, &quot;body&quot;) for e in examples]
+
+trainset = examples[:50]
+devset   = examples[50:80]      # tune against this
+testset  = examples[80:]        # touch only at the very end
+
+# 2. Metric: what &quot;good&quot; means.
+def metric(example, pred, trace=None):
+    return example.label == pred.label
+
+# 3. Program and a baseline score BEFORE optimizing.
+classifier = dspy.ChainOfThought(ClassifyEmail)
+evaluate = dspy.Evaluate(devset=devset, metric=metric, num_threads=8, display_progress=True)
+evaluate(classifier)
+
+# 4. Optimize.
+optimizer = dspy.BootstrapFewShot(
+    metric=metric,
+    teacher_settings=dict(lm=dspy.LM(&quot;openai/&lt;your-larger-model&gt;&quot;)),  # optional stronger teacher
+)
+optimized = optimizer.compile(classifier, trainset=trainset)
+
+# 5. Score again, on data the optimizer did not train on.
+evaluate(optimized)
+
+# 6. Save and load.
+optimized.save(&quot;email_classifier.json&quot;)
+# later:
+clf = dspy.ChainOfThought(ClassifyEmail)
+clf.load(&quot;email_classifier.json&quot;)
+print(clf(subject=&quot;You won a prize&quot;, body=&quot;Click here&quot;).label)
+</code></pre>
+<p>Notice what you wrote: the task, the data, the metric. You didn&#39;t write the prompt wording. DSPy generated it, and may have selected few-shot demonstrations by running the program on your training data and keeping the runs that passed the metric. Whether the score actually improves is something you find out from step 5, not something to assume.</p>
+<h3>The optimizers</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Optimizer</th>
+<th align="left">What it does</th>
+<th align="left">Reach for it when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>LabeledFewShot</code></td>
+<td align="left">Attaches labeled examples as demos. No search.</td>
+<td align="left">You want an honest baseline. Try it first</td>
+</tr>
+<tr>
+<td align="left"><code>BootstrapFewShot</code></td>
+<td align="left">Runs the program (or a teacher) on training data and keeps the passing runs as demos</td>
+<td align="left">You have a reliable metric and want a safe first optimization</td>
+</tr>
+<tr>
+<td align="left"><code>MIPROv2</code></td>
+<td align="left">Searches instructions and demos together (Bayesian optimization)</td>
+<td align="left">Wording and examples both matter; you have enough data and budget</td>
+</tr>
+<tr>
+<td align="left"><code>GEPA</code></td>
+<td align="left">Evolves instructions using a score plus <strong>natural-language feedback</strong> from your metric</td>
+<td align="left">You can explain <em>why</em> an output was wrong, not just that it was</td>
+</tr>
+</tbody></table>
+<p class="keep-with-next">GEPA&#39;s metric returns a score plus text feedback that a stronger &quot;reflection&quot; model reads when rewriting the prompt:</p>
+<pre><code class="language-python">def metric_with_feedback(example, pred, trace=None, pred_name=None, pred_trace=None):
+    correct = example.label == pred.label
+    feedback = &quot;Correct.&quot; if correct else (
+        f&quot;Wrong: expected {example.label}, got {pred.label}. Subject: {example.subject!r}&quot;
+    )
+    return dspy.Prediction(score=float(correct), feedback=feedback)
+</code></pre>
+<p>Better feedback means better prompt edits, which is the same lesson as Part 3&#39;s self-critique: <strong>reflection works when it has something concrete to check against.</strong></p>
+<h3>A multi-step program</h3>
+<p class="keep-with-next">Modules compose. A minimal retrieve-then-answer program:</p>
+<pre><code class="language-python">class RAG(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.answer = dspy.ChainOfThought(&quot;context, question -&gt; answer&quot;)
+
+    def forward(self, question):
+        passages = search(question, k=3)      # your own retriever
+        return self.answer(context=passages, question=question)
+</code></pre>
+<p>Optimizing a multi-step program tunes the prompt of each step against one end-to-end metric. That&#39;s hard to do by hand.</p>
+<h3>Limits (be honest about these)</h3>
+<ol>
+<li><strong>You need data and a metric.</strong> Without a labeled set and a scoring function, there&#39;s nothing to optimize. Writing a good metric is often the hard part, and a bad metric gets optimized <em>very</em> well.</li>
+<li><strong>Overfitting.</strong> The optimizer can find prompts that score well on your training set and fail on new inputs. That&#39;s why the example keeps separate dev and test sets. Never report a score on data the optimizer saw.</li>
+<li><strong>Opaque prompts.</strong> The generated prompt can be long and strange. You can read it, but you didn&#39;t design it, and you&#39;ll want to re-optimize when the model changes.</li>
+<li><strong>It works best on well-defined tasks</strong> (classification, extraction, QA). Open-ended creative work is hard to score.</li>
+<li><strong>The library moves fast.</strong> Pin versions and re-check the docs.</li>
+</ol>
+<h3>When to use it</h3>
+<ul>
+<li><strong>Use DSPy</strong> when you have a repeatable task in production, labeled data, a measurable goal, and several chained LLM calls.</li>
+<li><strong>Stick with hand-written prompts</strong> for one-offs, quick prototypes, tasks with no data, and anything you can&#39;t score.</li>
+</ul>
+<h2>Part 4 Summary</h2>
+<p class="keep-with-next"><strong>Cost</strong></p>
+<ol>
+<li>Measure where tokens go.</li>
+<li>Lay out prompts static-first so provider caching can work.</li>
+<li>Trim prompts and outputs before reaching for tools.</li>
+<li>Cache responses carefully (keys, staleness, users).</li>
+<li>Cascade or route to cheaper models, with an <code>accept</code> check you trust.</li>
+<li>Fine-tune a smaller model only for stable, high-volume tasks.</li>
+</ol>
+<p class="keep-with-next"><strong>Automation</strong></p>
+<ol>
+<li>Define the task, data, and metric, then let an optimizer search.</li>
+<li>Always score a baseline first and keep a held-out test set.</li>
+<li>Re-optimize when the model changes.</li>
+</ol>
+<pre><code>Starting a new LLM feature?
+├─ One-off or low volume
+│    └─ Hand-written prompt; static-first layout; trim it
+└─ Production, repeated task
+     ├─ Build an evaluation set first (Part 5)
+     ├─ Static-first layout + provider prompt caching
+     ├─ Trim prompt and output; add response caching where traffic repeats
+     ├─ Add a cascade if a cheap model clears most requests
+     ├─ Try DSPy if you have data, a metric, and chained calls
+     └─ Consider fine-tuning only when volume and stability justify it
+</code></pre>
+<h2>What&#39;s Next</h2>
+<p>Everything in this post depended on one thing: a way to tell whether a prompt is actually good. In Part 5 we build that: how to write a test set, how to score outputs when &quot;correct&quot; isn&#39;t exact, how to use a model as a judge without fooling yourself, how to compare models when a new one ships, and how to monitor a prompt after it&#39;s live.</p>
+
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-5">
+    <header class="chapter-header">
+      <div class="chapter-label">Chapter 05</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">Evaluation</h1>
+      <p class="chapter-lead">Golden sets, scoring, LLM-as-judge, and how to know whether a prompt change worked.</p>
+    </header>
+    <div class="chapter-body">
+      <p>In <a href="#chapter-3">Part 3</a> I said every technique is a hypothesis you should test on your own task. In <a href="#chapter-4">Part 4</a> every cost-saving trick, from cascades to DSPy, depended on one thing: <strong>a way to tell whether a prompt is good.</strong></p>
+<p>This post is about building that.</p>
+<p class="keep-with-next">It matters for two reasons that come straight from earlier parts:</p>
+<ol>
+<li><strong>Small changes swing the output.</strong> Part 2 showed that rewording a prompt can change results a lot. If you can&#39;t measure, you can&#39;t tell an improvement from a coincidence.</li>
+<li><strong>The ground moves under you.</strong> The prompt that passed last week can fail today, because the model behind the API changed, and you didn&#39;t touch anything.</li>
+</ol>
+<p>&quot;It looks good to me&quot; works for the three examples you tried. It tells you nothing about the three hundred you didn&#39;t.</p>
+<h2>Step 0: Decide What You&#39;re Trying to Find Out</h2>
+<p>Before writing any test, write down <strong>what question the eval answers.</strong> &quot;Is the agent good?&quot; is not a question you can test. These are:</p>
+<ul>
+<li>Did the model follow the instruction in the prompt?</li>
+<li>Did it call the right tool with the right arguments?</li>
+<li>Did it say something it shouldn&#39;t have?</li>
+<li>Did it handle the awkward case (an interruption, a missing field, an angry user)?</li>
+</ul>
+<p>Different questions need different data and different checks. You can&#39;t use all your live data for an eval, and you shouldn&#39;t try. Start from what you want to learn, then pick the examples that teach you that.</p>
+<h2>Step 1: Read Real Outputs by Hand First</h2>
+<p>The most common mistake is going straight to the tool: asking an LLM to write the eval prompt, running it, and hoping the numbers look good.</p>
+<p>Don&#39;t. First, <strong>read 20 to 50 real outputs yourself</strong> (transcripts, tool calls, responses) and write down in plain words what went wrong in each. After a few dozen, patterns show up: &quot;ignores the second question,&quot; &quot;repeats the greeting,&quot; &quot;says a price it was never given.&quot; Those patterns are your eval criteria. If you skip this, the eval measures what you <em>guessed</em> might be wrong, not what is wrong.</p>
+<p>For agents with tools, read <strong>both the conversation and the tool responses.</strong> A weird reply often makes no sense until you see what the model had been given a few turns earlier. (More on that below.)</p>
+<h2>Step 2: Build a Golden Dataset</h2>
+<p>A golden dataset is a set of inputs, each with a known description of what a good result looks like.</p>
+<h3>Start small, and expect to fail</h3>
+<p>Jake Heller, who built the legal AI product CoCounsel at Casetext, describes a simple method in his <a href="https://rosetta.to/u/ycrootaccess/context-engineering-lessons-learned-from-scaling-cocounsel">YC talk on scaling CoCounsel</a> (a transcript) and in <a href="https://www.youtube.com/watch?v=l0h3nAW13ao">another talk</a>:</p>
+<ol>
+<li>Write your best-guess prompt.</li>
+<li>Write about <strong>10 test cases</strong> with an objectively checkable correct answer.</li>
+<li>Run them. Expect the first prompt to pass around six of ten.</li>
+<li>Keep working on the instructions, the context, and the model settings until all ten pass, even if it takes weeks.</li>
+<li>Grow the set to 50, then 100, then more. Add the failures you see from real users.</li>
+<li><strong>Keep a hold-out set</strong> that you don&#39;t look at while tuning. Otherwise you&#39;re tuning the prompt to your tests.</li>
+</ol>
+<p>I like this because it treats prompt writing like debugging against unit tests, not like creative writing. Heller&#39;s numbers are his experience on his product; for you, the point is the <em>shape</em> of the loop, not the specific counts.</p>
+<h3>What makes a good case</h3>
+<p class="keep-with-next">Each case should be a saved, replayable scenario:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Part</th>
+<th align="left">What it holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Input</strong></td>
+<td align="left">The user&#39;s message, or a scripted sequence of turns for multi-turn</td>
+</tr>
+<tr>
+<td align="left"><strong>Context</strong></td>
+<td align="left">What the system would have: retrieved docs, account data</td>
+</tr>
+<tr>
+<td align="left"><strong>Mocked tools</strong></td>
+<td align="left">Fixed responses for each tool, so the run is repeatable and costs nothing</td>
+</tr>
+<tr>
+<td align="left"><strong>Checks</strong></td>
+<td align="left">What must be true of the result</td>
+</tr>
+<tr>
+<td align="left"><strong>Why it exists</strong></td>
+<td align="left">One sentence: the failure or edge case this case was added for</td>
+</tr>
+</tbody></table>
+<p>The last row matters more than it looks. In six months nobody will remember why case 47 is there, and without it they&#39;ll delete it.</p>
+<h3>Where the cases come from</h3>
+<ul>
+<li><strong>Real traffic, selected, not dumped.</strong> Pick conversations that show a behavior you care about, then add them. (From the intro: you decide what you want to learn first.)</li>
+<li><strong>Real failures.</strong> Every bug someone reports becomes a case.</li>
+<li><strong>Invented edge cases.</strong> The weird inputs real users produce and you&#39;d never think of: typos, interruptions, contradictory requests, empty fields.</li>
+</ul>
+<p>Prefer <strong>real failures</strong> over defects you invent. A made-up failure is often unlike anything a user does, so a prompt that passes it can still fail in production. A few dozen real misses teach you more than a hundred tidy examples you wrote yourself.</p>
+<h3>A high score can still mean nothing</h3>
+<p>A pass rate only means something if you know <strong>which inputs it was computed on</strong>. If a judge reports 90% on 100 calls, and those 100 were calls you already believed were good, that number says nothing about the other 10,000. The same problem shows up when the labels are biased, or when you re-run the judge and the score moves around.</p>
+<p>Before you trust a number, ask: <strong>90% of what population, labeled by whom, measured how?</strong> <a href="https://digline.dev/blog/bad-evals-my-own/">This write-up</a> shows how an eval can look rigorous and still mislead.</p>
+<h2>Step 3: Score It, and Use Code Before You Use an LLM</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-5-1-eval-gate.svg" alt="Two-tier evaluation gate: deterministic code checks before LLM-as-judge" /><figcaption>Two-tier evaluation gate: deterministic code checks before LLM-as-judge</figcaption></figure>
+<p>The second most common mistake is handing the whole job to an LLM. A model is a good judge of <em>some</em> things, and a slow, costly, inconsistent judge of everything else.</p>
+<p class="keep-with-next"><strong>Ask first: what can I check with plain code?</strong></p>
+<table>
+<thead>
+<tr>
+<th align="left">If you want to know...</th>
+<th align="left">Check with</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Is the output valid JSON in the right shape?</td>
+<td align="left">A schema validator</td>
+</tr>
+<tr>
+<td align="left">Did the agent call the right tool with the right arguments?</td>
+<td align="left">Compare the tool-call log to the expected call</td>
+</tr>
+<tr>
+<td align="left">Did it say something forbidden (a price, a competitor&#39;s name)?</td>
+<td align="left">A string or regex match</td>
+</tr>
+<tr>
+<td align="left">Is the reply short enough to say out loud?</td>
+<td align="left">Count the words</td>
+</tr>
+<tr>
+<td align="left">Did it respond fast enough?</td>
+<td align="left">Measure latency</td>
+</tr>
+<tr>
+<td align="left">Did it follow the required order of steps?</td>
+<td align="left">Check the sequence of tool calls</td>
+</tr>
+</tbody></table>
+<p>Code checks are cheap, instant, and the same every time. Use them for everything they can cover.</p>
+<h3>Make answers objectively gradable</h3>
+<p>Heller&#39;s advice is to design the task so the answer can be graded objectively when you can: true/false, a category, a number with a clear definition. &quot;Is this document relevant? Answer true or false&quot; is easy to evaluate. &quot;Write a good summary&quot; is not.</p>
+<h3>Avoid scores that mean nothing</h3>
+<p>A &quot;quality score from 1 to 10&quot; is a number without a meaning. What separates a 7 from an 8? Two runs of the same judge will disagree, and an average of 7.4 vs 7.6 tells you nothing about what to fix.</p>
+<p>Prefer <strong>specific pass/fail criteria</strong>, one per check: &quot;does not ask the caller to repeat information they already gave.&quot; Then track the <strong>pass rate per criterion</strong>. A drop in one criterion tells you what broke. (A number is fine when it has an objective definition: the count of items, the number of seconds.)</p>
+<p>This is also why I don&#39;t use off-the-shelf text metrics as the score for a product. <strong>BLEU</strong> and <strong>ROUGE</strong> measure n-gram overlap with a reference text. <strong>Perplexity</strong> measures how surprised a model is by a text. None of them tells you that your agent logged a card number or talked over the caller, and a single &quot;quality&quot; number hides which failure got worse. Build checks for the failures you actually see. <a href="https://www.decodingai.com/p/the-mirage-of-generic-ai-metrics">Hamel Husain&#39;s &quot;The Mirage of Generic AI Metrics&quot;</a> makes the same argument.</p>
+<h3>When you do need an LLM judge</h3>
+<p class="keep-with-next">For things code can&#39;t check (tone, whether the answer addresses the question, whether it used the retrieved facts correctly), an LLM judge is reasonable. Rules for using one:</p>
+<ol>
+<li><strong>One criterion per judge call.</strong> A judge asked for five things gives muddy answers.</li>
+<li><strong>Define the criterion.</strong> This is the Part 2 lesson again: a vague label (&quot;is this helpful?&quot;) gets a guess, a definition gets pattern matching.</li>
+<li><strong>Binary verdict, with evidence first.</strong> Ask for a short quote or reason, then <code>PASS</code> or <code>FAIL</code>.</li>
+<li><strong>Know its biases.</strong> The <a href="https://arxiv.org/abs/2306.05685">MT-Bench paper</a> found judge models favored the first answer in a pairwise comparison (position bias), favored longer answers (verbosity bias), and may favor answers written by themselves. If you compare two answers, run it both ways and treat inconsistent verdicts as ties.</li>
+<li><strong>Don&#39;t ask for a score out of 5.</strong> You won&#39;t know what to do with a 3. Ask what is wrong, then turn that into a pass/fail check. <a href="https://hamel.dev/blog/posts/llm-judge/">Hamel Husain&#39;s guide</a> is the clearest write-up of this I know.</li>
+<li><strong>Test the judge itself.</strong></li>
+</ol>
+<p><a href="https://github.com/nlpyang/geval">G-Eval</a> is a published version of the pattern above: the model first writes the evaluation steps for a criterion, then scores the output against those steps. For hallucination without labeled answers, <a href="https://github.com/potsawee/selfcheckgpt">SelfCheckGPT</a> samples several responses and checks whether they agree. Disagreement is the signal. It does not replace cases where you know the right answer.</p>
+<pre><code class="language-xml">You are checking ONE criterion on a voice-agent reply.
+
+Criterion: The reply does not ask the caller to repeat information they already
+gave earlier in the conversation.
+(PASS if it never re-asks for something already provided. FAIL if it asks for
+any detail the caller already stated, even if rephrased.)
+
+&lt;conversation&gt;
+{conversation}
+&lt;/conversation&gt;
+
+&lt;reply&gt;
+{reply}
+&lt;/reply&gt;
+
+First, in one or two sentences, quote the evidence. Then, on the last line,
+write exactly PASS or FAIL.
+</code></pre>
+<h3>Who judges the judge?</h3>
+<p>An eval prompt is a prompt. Everything in this series applies to it, and it needs testing too. How do you know your eval prompt is any good? <strong>Compare it against human labels.</strong> Take 30 to 50 outputs, label them yourself, and run the judge on the same ones:</p>
+<pre><code class="language-python">def judge_quality(labeled, judge):
+    &quot;&quot;&quot;labeled: list of (conversation, reply, human_label) with &#39;PASS&#39;/&#39;FAIL&#39;.&quot;&quot;&quot;
+    caught = missed = false_alarms = ok = 0
+    for conversation, reply, human in labeled:
+        verdict = judge(conversation, reply)
+        if human == &quot;FAIL&quot;:
+            caught += verdict == &quot;FAIL&quot;
+            missed += verdict == &quot;PASS&quot;
+        else:
+            false_alarms += verdict == &quot;FAIL&quot;
+            ok += verdict == &quot;PASS&quot;
+    return {
+        &quot;failures_caught&quot;: caught / max(caught + missed, 1),
+        &quot;good_outputs_passed&quot;: ok / max(ok + false_alarms, 1),
+    }
+</code></pre>
+<p>If the judge misses real failures, it&#39;s too lenient; if it flags good outputs, it&#39;s too strict. Fix the judge prompt until it agrees with you on this set. Until then, its scores are decoration.</p>
+<p>Raw agreement can flatter you. If 90% of outputs are fine, a judge that always says PASS agrees with you 90% of the time and catches nothing. <strong>Cohen&#39;s kappa</strong> discounts the agreement you&#39;d get by chance, so use that (or at least the two rates above) instead of one accuracy number. Split the labeled examples into a set you tune the judge prompt on and a set you only use to report how well the judge agrees with you. <a href="https://eugeneyan.com/writing/llm-evaluators/">Eugene Yan&#39;s guide</a> treats the judge as a model you measure this way. One evaluator per criterion, not one prompt that scores everything at once.</p>
+<hr>
+<h2>Step 4: Run Each Case More Than Once</h2>
+<p>LLMs are stochastic. The same input can pass four times and fail the fifth. A single run proves little. Run each case several times and track the <strong>pass rate</strong>, not a single pass/fail.</p>
+<p>How many cases and runs is enough? A useful back-of-the-envelope formula for the noise floor on a pass rate is <code>1 / sqrt(n × runs)</code>. For example, if you have 25 cases and run each twice (50 total trials), your noise band is roughly ±14 percentage points—meaning a one- or two-case swing is just random noise, not a real improvement. In practice, 20 to 30 frozen cases are enough to decide whether to keep or revert a single change, while a production cutover is much safer at 50+ cases with around 5 runs each. Change one thing at a time, look at quality and cost per task together, and stop tweaking when two attempts in a row don&#39;t beat your baseline past the noise.</p>
+<p>Here&#39;s a deliberately small harness that does the basics: cases with named checks, repeated runs, per-check pass rates, and a comparison against a saved baseline.</p>
+<pre><code class="language-python">import json
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Callable
+
+@dataclass
+class Case:
+    id: str
+    input: str
+    why: str                                    # why this case exists
+    checks: list[tuple[str, Callable[[str], bool]]] = field(default_factory=list)
+
+def run_suite(cases, call_model, runs=5):
+    &quot;&quot;&quot;Return {case_id: {check_name: pass_rate}}.&quot;&quot;&quot;
+    results = {}
+    for case in cases:
+        passed = {name: 0 for name, _ in case.checks}
+        for _ in range(runs):
+            output = call_model(case.input)
+            for name, check in case.checks:
+                passed[name] += bool(check(output))
+        results[case.id] = {name: n / runs for name, n in passed.items()}
+    return results
+
+def save_run(results, path, *, model, prompt_version, params):
+    record = {
+        &quot;when&quot;: datetime.now(timezone.utc).isoformat(),
+        &quot;model&quot;: model,                  # exact snapshot id, not an alias
+        &quot;prompt_version&quot;: prompt_version,
+        &quot;params&quot;: params,
+        &quot;results&quot;: results,
+    }
+    with open(path, &quot;w&quot;) as f:
+        json.dump(record, f, indent=2)
+
+def regressions(baseline, current, tolerance=0.1):
+    &quot;&quot;&quot;Checks whose pass rate dropped by more than `tolerance` since the baseline.&quot;&quot;&quot;
+    out = []
+    for case_id, checks in current.items():
+        for name, rate in checks.items():
+            before = baseline.get(case_id, {}).get(name)
+            if before is not None and rate &lt; before - tolerance:
+                out.append((case_id, name, before, rate))
+    return out
+</code></pre>
+<p class="keep-with-next">Example cases for a voice agent&#39;s replies (they use the code-first checks from earlier):</p>
+<pre><code class="language-python">def no_markdown(text):  return not any(m in text for m in (&quot;**&quot;, &quot;- &quot;, &quot;#&quot;, &quot;http&quot;))
+def short_enough(text): return len(text.split()) &lt;= 50
+
+cases = [
+    Case(
+        id=&quot;hours-simple&quot;,
+        input=&quot;What time do you open on Saturday?&quot;,
+        why=&quot;Basic factual question; checks that replies are short and speakable.&quot;,
+        checks=[(&quot;no_markdown&quot;, no_markdown), (&quot;short_enough&quot;, short_enough)],
+    ),
+]
+
+# results = run_suite(cases, call_model=my_agent_reply, runs=5)
+</code></pre>
+<p>Replace <code>my_agent_reply</code> with a function that calls your model. This is a skeleton, not a framework. The structure is what matters: cases, checks, repeated runs, saved results with the model and prompt version, and a comparison to a baseline. Once that shape is clear, use a tool. They do different jobs, so don&#39;t pick one name and assume it covers all of them:</p>
+<ul>
+<li><strong>Run your cases:</strong> <a href="https://www.promptfoo.dev/">Promptfoo</a> (the open-source tool Heller calls Prompt Fu), <a href="https://github.com/confident-ai/deepeval">DeepEval</a>, <a href="https://github.com/UKGovernmentBEIS/inspect_ai">Inspect</a>, <a href="https://github.com/openai/evals">OpenAI Evals</a>.</li>
+<li><strong>Watch production traces:</strong> <a href="https://github.com/Arize-ai/phoenix">Arize Phoenix</a>, <a href="https://www.braintrust.dev/">Braintrust</a>.</li>
+<li><strong>Benchmark the model itself:</strong> <a href="https://github.com/EleutherAI/lm-evaluation-harness">lm-evaluation-harness</a> and comparison sites such as <a href="https://artificialanalysis.ai/">Artificial Analysis</a>. These measure the model on shared academic tasks. They do not replace your golden set.</li>
+</ul>
+<h2>Step 5: Evaluate Conversations and Tools, Not Just Answers</h2>
+<p class="keep-with-next">Single-turn prompts are the easy case. Agents with multiple turns and tool calls fail in ways a single input-output check can&#39;t see:</p>
+<ul>
+<li>The final answer is fine but the agent <strong>called the wrong tool first</strong>.</li>
+<li>Turn 3 is fine on its own but <strong>contradicts turn 1</strong>.</li>
+<li>The agent <strong>responded correctly to the last message</strong> but missed that the earlier tool result changed the situation.</li>
+</ul>
+<p>So a case for an agent is a <em>script</em>: a series of user turns, with <strong>mocked tool responses</strong> at each tool call. You run the agent against the script and check the whole transcript: the replies, the tool calls (names and arguments), and the order. Usually you want to grade the <strong>overall conversation outcome</strong> rather than each turn on its own—turn 4 might look perfectly polite and still be wrong because turn 2 called the wrong tool. Similarly, if your task is a classifier (like spam vs. not spam), don&#39;t boil everything down to one accuracy percentage: a change can keep overall accuracy flat while quietly doubling your false positives. Tracking precision, recall, and false-positive rate separately makes that tradeoff visible. Mocking the tools makes cases cheap and repeatable. You can save a scenario once and re-run it on every prompt or model change. Read the tool results too, not only the final reply. A wrong answer is sometimes caused by what a tool wrote into the context, which is what Part 6 is about.</p>
+<p>For multi-turn tests that also cover audio, <a href="https://github.com/kwindla/aiewf-eval">aiewf-eval</a> supports text, realtime audio, and speech-to-speech in one harness. <a href="https://dropbox.tech/machine-learning/practical-blueprint-evaluating-conversational-ai-at-scale-dash">Dropbox&#39;s write-up</a> is a practical blueprint for evaluating conversational systems once you have more than a handful of cases.</p>
+<h2>Step 6: For Voice (or Anything Non-Text), Evaluate the Real Medium</h2>
+<p>If your users hear the output, a transcript is a lossy copy of it. My rule for voice agents: <strong>don&#39;t just check the transcript, listen to the audio again.</strong></p>
+<p class="keep-with-next">Things a transcript hides:</p>
+<ul>
+<li><strong>Silence and latency.</strong> A long pause at the start of a call can make a person hang up before the first word. The transcript doesn&#39;t show a pause.</li>
+<li><strong>Turn-taking.</strong> Did the agent talk over the caller? Did it handle an interruption, or finish its sentence anyway?</li>
+<li><strong>Delivery.</strong> The words can be right and the intonation flat or wrong.</li>
+<li><strong>Pronunciation.</strong> Brand names and acronyms come out wrong unless you give hints. <a href="https://layercode.com/blog/how-to-write-prompts-for-voice-ai-agents">Layercode&#39;s guide</a> covers this and handling interruptions.</li>
+<li><strong>Noise.</strong> The agent may respond to background noise as if it were speech.</li>
+</ul>
+<p>The practical rule: <strong>text checks are necessary, not sufficient.</strong> Keep the code-first checks on transcripts (they&#39;re cheap), measure latency from timestamps, and have a human listen to a regular sample of real calls.</p>
+<p class="keep-with-next">Two different things get called &quot;voice eval,&quot; and mixing them up wastes time:</p>
+<ul>
+<li><strong>Did the conversation work?</strong> The task completed, the right tools were called, nothing forbidden was said. Transcript checks, plus listening.</li>
+<li><strong>Did the speech pipeline keep up?</strong> Latency, recognition errors, audio quality. <a href="https://www.speechmatics.com/company/articles-and-news/speed-you-can-trust-the-stt-metrics-that-matter-for-voice-agents">Speechmatics</a> covers the speech-to-text metrics that matter for agents. MOS and PESQ score how the audio sounds. They do not tell you whether the agent solved the caller&#39;s problem.</li>
+</ul>
+<p><a href="https://www.coval.dev/blog/voice-ai-evaluation-in-2026-the-5-metrics-that-actually-predict-production-success">Coval</a> writes about which voice metrics predict what happens in production, including drop-off: people hanging up. Hang-up rate is a check a transcript score will never give you.</p>
+<h2>Step 7: Models Change Under You</h2>
+<p>A prompt that worked a week ago might not work today. The model behind it can change in some small way, and the effect on your outputs can be large. If you only checked the prompt once, you won&#39;t know until a user tells you.</p>
+<p class="keep-with-next">Treat a model like a dependency that can change under you:</p>
+<ul>
+<li><strong>Pin the exact model snapshot</strong>, not an alias like &quot;latest,&quot; where your provider allows it. Aliases can quietly point to a new version.</li>
+<li><strong>Record every run:</strong> model id, prompt version, parameters, date. Without that you can&#39;t tell what changed.</li>
+<li><strong>Re-run the suite on a schedule</strong>, and before any model or prompt change. Compare to the baseline per criterion, not as one average.</li>
+<li><strong>Alert on drops</strong>, per criterion, beyond some tolerance.</li>
+</ul>
+<h3>Choosing a model</h3>
+<p>I don&#39;t choose a model from its spec sheet (context window, advertised settings). I run my golden dataset on the candidates and look at how each one does on my task. Public leaderboards such as <a href="https://lmarena.ai/">LMArena</a> are a good way to shortlist candidates, but they measure general preference, not your task. Run your own cases on the shortlist, and keep a standing set of prompts so that when a new model ships, comparing it takes minutes, not days.</p>
+<p class="keep-with-next">Two things that can quietly skew a model comparison:</p>
+<ul>
+<li><strong>Reference answers written by the old model.</strong> If you built your golden dataset by saving outputs from the model you&#39;re currently using, comparing a new model against those exact outputs rewards <em>imitating the old model</em>, not being right. A rubric or a quick human spot-check avoids that bias.</li>
+<li><strong>Surprising jumps are often bugs in the eval.</strong> Whenever a score suddenly leaps or craters, check the test cases before celebrating or blaming the model. Half the time a case is answerable from memory without using the context, easy to game, or rejected by an overly strict grader.</li>
+</ul>
+<h2>Step 8: After Launch, Keep the Loop Running</h2>
+<p>Evals before launch cover what you imagined. Production shows what you didn&#39;t.</p>
+<ol>
+<li><strong>Sample live traffic</strong> and read some of it by hand regularly (Step 1 never stops).</li>
+<li><strong>Watch for signals:</strong> complaints, escalations to a human, early hang-ups, retries.</li>
+<li><strong>Turn every real failure into a case</strong> in the golden set, with a &quot;why it exists&quot; note.</li>
+<li><strong>Re-run the suite</strong> and check that the fix didn&#39;t break anything else.</li>
+</ol>
+<p>Over time the dataset becomes a record of every mistake your system has made, and that&#39;s what makes it valuable.</p>
+<h2>How This Connects to Parts 3 and 4</h2>
+<ul>
+<li><strong>Part 3:</strong> every technique is a hypothesis. This is how you test one.</li>
+<li><strong>Part 4:</strong> the cascade&#39;s <code>accept</code> check, DSPy&#39;s metric, and fine-tuning all need this dataset and these checks.</li>
+<li><strong>Optimization:</strong> automatic prompt optimizers are only as good as your metric. A bad metric gets optimized very well.</li>
+</ul>
+<h2>The Mistakes, in One Table</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Mistake</th>
+<th align="left">Why it hurts</th>
+<th align="left">Do this instead</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Asking an LLM to write the eval prompt before reading real outputs</td>
+<td align="left">You measure your guesses, not the real failures</td>
+<td align="left">Read 20 to 50 outputs by hand first</td>
+</tr>
+<tr>
+<td align="left">Handing everything to an LLM</td>
+<td align="left">Slow, costly, inconsistent</td>
+<td align="left">Use code for everything code can check</td>
+</tr>
+<tr>
+<td align="left">Meaningless numeric scores</td>
+<td align="left">Can&#39;t tell what to fix</td>
+<td align="left">Specific pass/fail criteria, pass rate per criterion</td>
+</tr>
+<tr>
+<td align="left">Chasing BLEU, ROUGE, or perplexity for a product</td>
+<td align="left">Those scores don&#39;t match your failures</td>
+<td align="left">Checks built from the failures you see</td>
+</tr>
+<tr>
+<td align="left">One accuracy number on a friendly sample</td>
+<td align="left">Hides the population and which failure moved</td>
+<td align="left">Name the set, and report each check</td>
+</tr>
+<tr>
+<td align="left">Never testing the eval prompt itself</td>
+<td align="left">An untested judge gives untested scores</td>
+<td align="left">Compare it against human-labeled examples</td>
+</tr>
+<tr>
+<td align="left">Ignoring that models change</td>
+<td align="left">Silent regressions</td>
+<td align="left">Pin versions, record runs, re-run on a schedule</td>
+</tr>
+<tr>
+<td align="left">Evaluating only the final answer</td>
+<td align="left">Misses wrong tools, contradictions, bad context</td>
+<td align="left">Check whole transcripts and tool calls</td>
+</tr>
+<tr>
+<td align="left">Evaluating voice by transcript alone</td>
+<td align="left">Misses latency, turn-taking, delivery</td>
+<td align="left">Measure timing and listen to real calls</td>
+</tr>
+<tr>
+<td align="left">One run per case</td>
+<td align="left">Stochastic output</td>
+<td align="left">Run each case several times and report pass rates</td>
+</tr>
+<tr>
+<td align="left">Tuning on the same cases you report</td>
+<td align="left">Overfitting</td>
+<td align="left">Keep a hold-out set</td>
+</tr>
+</tbody></table>
+<h2>Further Reading</h2>
+<p>These are the pieces from my notes that go deeper than this post, grouped by what they cover.</p>
+<p><strong>Judges.</strong> <a href="https://hamel.dev/blog/posts/llm-judge/">Hamel Husain</a> on critiques instead of 1-5 scores. <a href="https://eugeneyan.com/writing/llm-evaluators/">Eugene Yan</a> on measuring whether your judge agrees with people. <a href="https://github.com/nlpyang/geval">G-Eval</a> and <a href="https://github.com/potsawee/selfcheckgpt">SelfCheckGPT</a>, already mentioned above. <a href="https://www.databricks.com/blog/memalign-building-better-llm-judges-human-feedback-scalable-memory">MemAlign</a> (Databricks) for a judge that keeps rules and past mistakes from human feedback, without retraining. <a href="https://github.com/metauto-ai/agent-as-a-judge">Agent-as-a-Judge</a> for a judge that can use tools.</p>
+<p><strong>Why generic scores fail.</strong> <a href="https://www.decodingai.com/p/the-mirage-of-generic-ai-metrics">The mirage of generic AI metrics</a>. <a href="https://digline.dev/blog/bad-evals-my-own/">Bad evals</a> on scores that look good because of the sample.</p>
+<p><strong>If your system retrieves documents.</strong> <a href="https://www.trulens.org/">TruLens</a> splits that into three checks: is the retrieved context relevant, is the answer relevant to the question, and is the answer supported by the context. Don&#39;t collapse those into one score.</p>
+<p><strong>Voice.</strong> <a href="https://www.coval.dev/blog/voice-ai-evaluation-in-2026-the-5-metrics-that-actually-predict-production-success">Coval on the metrics that predict production</a>. <a href="https://www.speechmatics.com/company/articles-and-news/speed-you-can-trust-the-stt-metrics-that-matter-for-voice-agents">Speechmatics on STT metrics</a>. <a href="https://github.com/kwindla/aiewf-eval">aiewf-eval</a>. <a href="https://dropbox.tech/machine-learning/practical-blueprint-evaluating-conversational-ai-at-scale-dash">Dropbox&#39;s blueprint</a>.</p>
+<p><strong>A course, if you want the long version.</strong> <a href="https://maven.com/parlance-labs/evals">Hamel Husain&#39;s evals course</a>.</p>
+
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-6">
+    <header class="chapter-header">
+      <div class="chapter-label">Chapter 06</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">Context, Harness, and Experience</h1>
+      <p class="chapter-lead">Why the prompt alone is not enough, which layer owns each fix, and how to use AI to write prompts well.</p>
+    </header>
+    <div class="chapter-body">
+      <p>Everything in this series so far has been about the prompt: how tokens work (Part 1), how to steer them (Part 2), techniques (Part 3), cost (Part 4), and how to measure (Part 5).</p>
+<p>This last part is about what sits <strong>around</strong> the prompt. A well-written prompt can still fail, because the prompt is only one piece of a larger system, and the model has no idea what the rest of that system looks like.</p>
+<p>I&#39;ll make this concrete with something I see all the time: <strong>using AI to write prompts.</strong></p>
+<h2>The Loop</h2>
+<p>Models are smart enough now that most people use one to write the prompt for their use case. I&#39;ve worked on voice agents for about a year, and here is the pattern I&#39;ve seen again and again:</p>
+<ol>
+<li>We open ChatGPT or Claude and type a line or two about the agent: &quot;Write a prompt for a voice agent that books appointments.&quot;</li>
+<li>The model writes a prompt. We copy it into the agent and run a test call.</li>
+<li>Something is off. We go back to the same chat and say &quot;fix this.&quot;</li>
+<li>The model patches the prompt. Another test. Another problem. Another &quot;fix this.&quot;</li>
+<li>Repeat.</li>
+</ol>
+<p class="keep-with-next">After a dozen rounds, the prompt has grown into a pile. Look for these signs:</p>
+<ul>
+<li><strong>Conflicting instructions.</strong> Line 3 says one thing, line 40 says the opposite.</li>
+<li><strong>Emphasis inflation.</strong> Words like <em>critical</em>, <em>important</em>, <em>never</em>, and <em>always</em> all over the place, so none of them carries any weight.</li>
+<li><strong>Leftover history.</strong> Ask the model to remove a rule and it often removes the rule but adds a note: &quot;(Removed: this section no longer applies).&quot; A note about something that isn&#39;t there is noise the agent has to read on every call.</li>
+<li><strong>Unhandled scenarios.</strong> Each patch fixes the last complaint, and nobody asked what else could go wrong.</li>
+</ul>
+<p>The usual diagnosis is &quot;the AI writes bad prompts.&quot; That&#39;s not quite it. <strong>Two parties are guessing.</strong> The person doesn&#39;t fully know how the system works. The model knows even less: it doesn&#39;t know where the prompt will run, what else gets added to it, what the agent can and can&#39;t do, or what the platform controls outside the prompt. It patches blindly because it has been given nothing else to work with.</p>
+<hr>
+<h2>What Is a Harness?</h2>
+<p>The <strong>harness</strong> is everything around the model: the code and configuration that decides <strong>what goes into the model&#39;s context, and what happens to what comes out.</strong> The prompt is one input to the harness.</p>
+<p>A voice agent makes this very visible because it is a <strong>cascade of stages</strong>, each of which can change what the model sees:</p>
+<pre><code>Phone / network → VAD (voice activity) → turn detection → speech-to-text (STT)
+                → LLM (prompt + history + tools) → text normalization → text-to-speech (TTS) → audio out
+</code></pre>
+<table>
+<thead>
+<tr>
+<th align="left">Stage</th>
+<th align="left">What it does</th>
+<th align="left">Why it matters for your prompt</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>VAD</strong></td>
+<td align="left">Decides when the caller is speaking and when they stopped</td>
+<td align="left">Controls what counts as a &quot;turn&quot;</td>
+</tr>
+<tr>
+<td align="left"><strong>Turn detection</strong></td>
+<td align="left">Decides if a pause is the end of the turn or the caller thinking</td>
+<td align="left">A prompt cannot hear a pause; this decides when the model gets called</td>
+</tr>
+<tr>
+<td align="left"><strong>STT</strong></td>
+<td align="left">Turns audio into text</td>
+<td align="left">The model only ever sees this text, errors included</td>
+</tr>
+<tr>
+<td align="left"><strong>LLM</strong></td>
+<td align="left">Your prompt, history, tool definitions, and the transcribed message</td>
+<td align="left">The part you&#39;re writing</td>
+</tr>
+<tr>
+<td align="left"><strong>Text normalization</strong></td>
+<td align="left">Rewrites digits and symbols so they are spoken correctly</td>
+<td align="left">Can change what the model&#39;s output looks like, or add instructions to your prompt (see below)</td>
+</tr>
+<tr>
+<td align="left"><strong>TTS</strong></td>
+<td align="left">Turns text into audio</td>
+<td align="left">Controls voice, speed, and expressiveness</td>
+</tr>
+</tbody></table>
+<p>I wrote about building this stack in my <a href="https://programmerraja.is-a.dev/post/2025/2025-Voice-AI-Guide-How-to-Make-Your-Own-Real-Time-Voice-Agent-(Part-1)">Voice AI guide</a> . Two things follow from the diagram.</p>
+<p><strong>1. The model never hears anything.</strong> It sees text. No tone, no silence, no background noise, no accent. If the transcript is wrong, the model works from the wrong text without knowing it.</p>
+<p><strong>2. Whoever writes the prompt has to know which stage owns which behavior.</strong> Otherwise you end up asking the prompt to do something only a different stage can do.</p>
+<h2>What the Model Actually Sees</h2>
+<p class="keep-with-next">Before writing or &quot;fixing&quot; any prompt, find out what the model really receives on a single turn. For a voice agent, one turn looks like this:</p>
+<pre><code>1. Caller says: &quot;my email is john at gmail dot com&quot;
+2. STT returns:  &quot;my email is john at gmail dot com&quot;          &lt;- text, possibly wrong
+3. The platform assembles the request:
+      system prompt        (yours, possibly with extra lines the platform adds)
+    + conversation history (earlier turns, tool calls, tool results)
+    + tool definitions     (names, descriptions, parameter descriptions)
+    + the new user message
+4. The model replies with text (and maybe a tool call)
+5. The platform post-processes the text (for example normalizes numbers), then sends it to TTS
+</code></pre>
+<p>Three things in here surprise people.</p>
+<h3>1. The platform may edit your prompt</h3>
+<p>Hosted voice platforms add things. ElevenLabs&#39; <a href="https://elevenlabs.io/docs/eleven-agents/best-practices/prompting-guide">prompting guide</a> documents one example. Text-to-speech models pronounce words better than digits and symbols, so the platform has to normalize text like <code>123</code> or <code>john@gmail.com</code> into words. The default strategy (<code>system_prompt</code>) does this by <strong>adding instructions to your system prompt</strong> telling the model to write numbers and symbols as words. The alternative (<code>elevenlabs</code>) normalizes after the model generates, and leaves your prompt alone.</p>
+<p>If you (or an AI that doesn&#39;t know this) write &quot;always write numbers as digits,&quot; you&#39;ve just contradicted an instruction you never saw.</p>
+<h3>2. The conversation context may hold the <em>spoken</em> form of data</h3>
+<p>The same guide points out a consequence. With the default strategy, the model writes <code>john at gmail dot com</code> in its replies, and the STT gives the same form. So when a tool needs an email, the model may copy the spoken form from the context into the tool call. The fix is not in the system prompt. It&#39;s in the <strong>tool&#39;s parameter description</strong>: say the exact format expected, with an example (<code>john@gmail.com</code>, not <code>john at gmail dot com</code>).</p>
+<p>This is a bug you can only find by <strong>reading the actual trace</strong>: the tool call that was sent, and the context it was built from.</p>
+<h3>3. Tool definitions and tool results are part of the context</h3>
+<p>Tool names, descriptions, parameter descriptions, and whatever the tool returns are all text in the same window as your prompt. A vague parameter description, or a tool response that is verbose or oddly worded, shapes the model&#39;s behavior as much as the system prompt does. Jake Heller&#39;s talk from Part 5 makes a related point: when an answer is bad, the cause is often bad <em>input</em> (poor retrieval, poor OCR), not the prompt. You only see that if you <strong>look at what the model was actually given.</strong> </p>
+<p>For longer-running agents the same idea has a name: <strong>context engineering</strong>, deciding what goes into the window and what stays out. Anthropic&#39;s <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a> is a good starting point. And remember <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a> from Part 3: where things sit in a long context matters.</p>
+<h2>Prompt, Config, or Code: Which Layer Owns the Fix?</h2>
+<figure><img src="file:///Users/k.boopathi/Documents/code/PromptEngineering/assets/diagrams/fig-6-1-three-layers.svg" alt="Three-layer stack: Prompt, Context, and Harness" /><figcaption>Three-layer stack: Prompt, Context, and Harness</figcaption></figure>
+<p>The most useful question before changing a prompt is: <strong>is this a prompt problem at all?</strong> Every behavior is controlled by one of three layers:</p>
+<ul>
+<li><strong>Prompt:</strong> what the model says and decides.</li>
+<li><strong>Config:</strong> settings in the platform or pipeline: voice, speed, turn-taking, language, timeouts.</li>
+<li><strong>Code and tools:</strong> logic that runs outside the model: what a tool returns, what it rejects, what the system enforces.</li>
+</ul>
+<p>Here is how some common voice-agent requests map to layers. The specifics follow ElevenLabs&#39; current documentation, as a concrete example of a hosted platform. Other platforms, and your own stack built on something like LiveKit or Pipecat, put the same controls in different places. <strong>Check your platform&#39;s docs.</strong></p>
+<table>
+<thead>
+<tr>
+<th align="left">I want the agent to...</th>
+<th align="left">Layer</th>
+<th align="left">What actually controls it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Speak slower or faster</td>
+<td align="left">Config (TTS)</td>
+<td align="left">A voice speed setting. ElevenLabs documents a 0.7 to 1.2 range, and says it isn&#39;t available on some of its newer models. The prompt can shorten sentences. It can&#39;t change speech rate.</td>
+</tr>
+<tr>
+<td align="left">Wait while someone reads out a phone number or email</td>
+<td align="left">Config (turn-taking)</td>
+<td align="left">A turn-taking setting. ElevenLabs offers Eager, Normal, and Patient, and recommends Patient for collecting phone numbers or emails. Its guide says the system prompt does not control turn-taking.</td>
+</tr>
+<tr>
+<td align="left">Speak a certain language</td>
+<td align="left">Config</td>
+<td align="left">Agent language settings, not the prompt.</td>
+</tr>
+<tr>
+<td align="left">Sound more or less expressive</td>
+<td align="left">Config (voice)</td>
+<td align="left">Voice settings such as stability. The prompt affects word choice only.</td>
+</tr>
+<tr>
+<td align="left">Pronounce numbers and emails correctly</td>
+<td align="left">Config + prompt</td>
+<td align="left">The normalization setting, plus format hints in tool parameters.</td>
+</tr>
+<tr>
+<td align="left">End the call, transfer, or look something up</td>
+<td align="left">Tools</td>
+<td align="left">A tool the agent calls. The prompt says <em>when</em>. The tool does it.</td>
+</tr>
+<tr>
+<td align="left">Never offer a slot that&#39;s taken</td>
+<td align="left">Code</td>
+<td align="left">The availability tool and the booking tool. A prompt rule helps. Code guarantees.</td>
+</tr>
+<tr>
+<td align="left">Never refund over a limit</td>
+<td align="left">Code</td>
+<td align="left">Enforce the limit in the refund tool. A prompt rule alone can fail.</td>
+</tr>
+<tr>
+<td align="left">Be warm and concise</td>
+<td align="left">Prompt</td>
+<td align="left">This one really is wording.</td>
+</tr>
+</tbody></table>
+<p class="keep-with-next">Three lessons from this table:</p>
+<ol>
+<li><strong>Putting a config problem in the prompt does nothing.</strong> &quot;Speak slowly&quot; in a prompt can&#39;t change a speech rate setting. It only adds a line the model must read every call.</li>
+<li><strong>Hard rules belong in code, with the prompt as backup.</strong> If breaking a rule is costly (money, privacy, safety), don&#39;t rely on a sentence the model might ignore. Make the tool reject it.</li>
+<li><strong>If the output is fully determined by the inputs, you don&#39;t need an LLM.</strong> Routing, tallying, formatting, and simple lookups belong in plain code. Every extra model call adds latency, cost, and variance—save the model for the steps that actually need judgment.</li>
+</ol>
+<h3>Three harness details that bite in production</h3>
+<p class="keep-with-next">Even if you aren&#39;t building a voice agent, the code wrapping your API calls shapes cost, speed, and quality in ways the prompt can&#39;t fix:</p>
+<ul>
+<li><strong>Treat conversation history as append-only.</strong> Rewriting the system prompt, swapping tools, or editing earlier messages mid-session breaks your prompt cache (Part 4)—and on models that preserve internal thinking across turns, it can throw away the model&#39;s earlier reasoning too. If you need to inject a new instruction mid-conversation, append it as a new message instead of editing the top, and switch models between conversations rather than inside one.</li>
+<li><strong>Know the difference between a hard stop and a signal.</strong> Things like <code>max_tokens</code>, a cap on tool calls, or a request timeout are <strong>stops</strong> enforced from outside—the model never sees them coming, so hitting one ends the task with no answer. A token budget or an elapsed-time note appended after the latest user message is a <strong>signal</strong> the model can see and pace itself to, though it won&#39;t stop a stalled call. They work best together. (One caveat: telling the model &quot;you&#39;re running out of context&quot; often makes it wrap up early even when it still had room.)</li>
+<li><strong>Latency has its own equation.</strong> Total wait time is roughly <code>number of calls × time to first token + output tokens ÷ output speed + everything outside the model</code> (tools, network, retries). On thinking models, <strong>time to first token</strong> isn&#39;t the same as <strong>time to first visible output</strong>—the user still waits through the thinking phase before seeing text, and streaming only makes the wait <em>feel</em> shorter. And because API speed drifts by the hour, always time your before-and-after versions in the same run on the same tasks, not against a number from yesterday.</li>
+</ul>
+<h2>The Fix: Give the Model the Context Before You Ask for a Prompt</h2>
+<p class="keep-with-next">Instead of asking the model for a prompt and then patching it, work in this order:</p>
+<ol>
+<li><strong>Understand the system.</strong> What platform or stack runs this? What does each stage do? What does the platform add to the prompt? What can the agent do, and what can only config or code control?</li>
+<li><strong>Write a context brief</strong> that says all of that.</li>
+<li><strong>Ask the AI to write the prompt from the brief</strong>, not from one line.</li>
+<li><strong>Ask the AI to review it</strong>: contradictions, missing scenarios, instructions that belong in config or code.</li>
+<li><strong>Test it with real trace and cases</strong> (Part 5), change <strong>one thing at a time</strong>, and keep the prompt clean.</li>
+</ol>
+<p>Let&#39;s walk through all five with a made-up example.</p>
+<blockquote>
+<p><strong>The example is constructed.</strong> It&#39;s an invented use case, written to show the pattern. The prompts below are written by hand for illustration. They are not recordings of any real agent or model output.</p>
+</blockquote>
+<h3>The use case</h3>
+<p class="keep-with-next">A bank wants a voice agent that books branch visits (no account lookup or identity verification—just scheduling a visit). It runs on a hosted voice platform with two tools:</p>
+<ul>
+<li><code>check_slots(date)</code>: returns available visit slots for a date.</li>
+<li><code>book_visit(name, phone, email, slot_id)</code>: books a slot and sends a confirmation.</li>
+</ul>
+<h3>What the loop produces</h3>
+<p class="keep-with-next">The one-line request:</p>
+<blockquote>
+<p>Write a prompt for a voice agent that books bank branch visits.</p>
+</blockquote>
+<p class="keep-with-next">A typical first prompt looks something like this (simplified):</p>
+<pre><code class="language-text">You are a helpful bank assistant AI. Greet the caller warmly.
+Ask for their name, phone number, email, and preferred date.
+Present the available slots as a bulleted list.
+Confirm the details and thank the caller.
+</code></pre>
+<p class="keep-with-next">Now the test calls start. Here&#39;s the chain of complaints and patches:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Round</th>
+<th align="left">What the tester said</th>
+<th align="left">The &quot;fix this&quot; patch</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">1</td>
+<td align="left">&quot;It talks too fast.&quot;</td>
+<td align="left">&quot;Speak slowly and clearly.&quot;</td>
+</tr>
+<tr>
+<td align="left">2</td>
+<td align="left">&quot;It read the slots like a list, bullet by bullet.&quot;</td>
+<td align="left">&quot;IMPORTANT: Never use bullet points. Speak naturally.&quot;</td>
+</tr>
+<tr>
+<td align="left">3</td>
+<td align="left">&quot;It got my email wrong.&quot;</td>
+<td align="left">&quot;CRITICAL: Always repeat the email back letter by letter.&quot;</td>
+</tr>
+<tr>
+<td align="left">4</td>
+<td align="left">&quot;It interrupted me while I was reading my phone number.&quot;</td>
+<td align="left">&quot;Wait until the caller has fully finished speaking before replying.&quot;</td>
+</tr>
+<tr>
+<td align="left">5</td>
+<td align="left">&quot;It offered a slot that was already taken.&quot;</td>
+<td align="left">&quot;IMPORTANT: NEVER offer slots that are not available.&quot;</td>
+</tr>
+<tr>
+<td align="left">6</td>
+<td align="left">&quot;Remove the bullet rule.&quot;</td>
+<td align="left">(The model deletes it and leaves a note.)</td>
+</tr>
+</tbody></table>
+<p class="keep-with-next">After six rounds the prompt looks like this:</p>
+<pre><code class="language-text">You are a helpful bank assistant AI. Greet the caller warmly.
+Speak slowly and clearly.
+Ask for their name, phone number, email, and preferred date.
+Present the available slots as a bulleted list.
+IMPORTANT: Never use bullet points. Speak naturally.
+Confirm the details and thank the caller.
+CRITICAL: Always repeat the email back letter by letter.
+Wait until the caller has fully finished speaking before replying.
+IMPORTANT: NEVER offer slots that are not available.
+(Removed: bullet list instruction, no longer applies.)
+</code></pre>
+<p class="keep-with-next">Just ten lines, and it&#39;s already broken:</p>
+<ul>
+<li><strong>Line 4 and line 5 contradict each other.</strong> The original &quot;bulleted list&quot; line was never deleted, because the fix was added at the bottom.</li>
+<li><strong>Line 10 is a note about something that isn&#39;t there.</strong></li>
+<li><strong>Three lines shout.</strong> When everything is &quot;IMPORTANT&quot; or &quot;CRITICAL,&quot; nothing is.</li>
+<li><strong>Lines 2 and 8 can&#39;t work.</strong> Speed and turn-taking aren&#39;t prompt-controlled.</li>
+<li><strong>Line 9 is a rule the model may break.</strong> The real cause is elsewhere.</li>
+<li><strong>The email rule (line 7) is a guess.</strong> Nobody checked why the email was wrong.</li>
+</ul>
+<h3>Reading the trace</h3>
+<p>Now do what the loop skips: look at what the model actually received and did on each failing call.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Complaint</th>
+<th align="left">What the patch did</th>
+<th align="left">The real cause</th>
+<th align="left">Right layer</th>
+<th align="left">The real fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Too fast</td>
+<td align="left">Nothing. The model can&#39;t change speech rate</td>
+<td align="left">TTS speed</td>
+<td align="left">Config</td>
+<td align="left">Lower the voice speed setting</td>
+</tr>
+<tr>
+<td align="left">Read slots as a bulleted list</td>
+<td align="left">Added a contradiction</td>
+<td align="left">The original line told it to</td>
+<td align="left">Prompt</td>
+<td align="left"><strong>Edit</strong> the original line to &quot;say the slots in one natural sentence&quot;; don&#39;t add a &quot;never&quot; below it</td>
+</tr>
+<tr>
+<td align="left">Wrong email</td>
+<td align="left">Nothing reliable</td>
+<td align="left">STT returned the spoken form, and the tool parameter didn&#39;t say what format it expects</td>
+<td align="left">Tool definition</td>
+<td align="left">State the format in the parameter description, with an example</td>
+</tr>
+<tr>
+<td align="left">Interrupted a phone number</td>
+<td align="left">Nothing. The prompt can&#39;t hear a pause</td>
+<td align="left">The turn-taking setting was too eager</td>
+<td align="left">Config</td>
+<td align="left">Use a more patient turn-taking setting for this agent</td>
+</tr>
+<tr>
+<td align="left">Offered a taken slot</td>
+<td align="left">A rule the model may ignore</td>
+<td align="left"><code>check_slots</code> returned booked slots with a flag (<code>available: false</code>) that the model sometimes missed</td>
+<td align="left">Code</td>
+<td align="left">Return only free slots, and make <code>book_visit</code> reject a taken slot with a clear error</td>
+</tr>
+</tbody></table>
+<p>Of five problems, <strong>one</strong> was solved in the prompt. The other four were config or tools. The chat patched the prompt four times for problems it couldn&#39;t fix.</p>
+<p>This is the whole argument of this post in one table.</p>
+<hr>
+<h3>Step 1: Write the context brief</h3>
+<p>A <strong>context brief</strong> is a short document that tells the model what it needs to know about the system. Here&#39;s one for the bank agent. It is not a prompt. It&#39;s the material a prompt gets written from:</p>
+<pre><code class="language-text"># Agent: branch visit booking for a bank
+
+## What it does
+Books, and only books, branch visits. No account lookup or verification.
+It does not give financial advice, quote rates, or access accounts.
+
+## Where it runs
+Hosted voice platform. Pipeline: speech-to-text -&gt; LLM -&gt; text-to-speech.
+- The model receives TEXT only. It cannot hear tone, pauses, or noise.
+- Transcripts can contain mistakes. Emails and phone numbers arrive in
+  spoken form (for example &quot;john at gmail dot com&quot;).
+- The platform normalizes numbers and symbols for speech. Do not write
+  instructions about number formatting.
+- The first message (greeting) is set separately. Do not write one.
+
+## Controlled OUTSIDE the prompt (do not add instructions for these)
+- Speech speed, voice, expressiveness
+- Turn-taking and how long the agent waits after the caller stops
+- Language
+- Interruption handling
+
+## Output rules (because it is spoken)
+- Short sentences, no lists, no markdown, no emoji.
+- Say times and dates naturally (&quot;Tuesday at two thirty&quot;).
+
+## Tools
+- check_slots(date): date as YYYY-MM-DD. Returns ONLY free slots,
+  each with slot_id and a spoken label. May return an empty list.
+- book_visit(name, phone, email, slot_id): phone as digits (&quot;5551234567&quot;),
+  email as written (&quot;john@gmail.com&quot;). Rejects a taken slot with an error.
+  Always confirm details with the caller first.
+
+## Enforced in code, not by the prompt
+- Slots offered are always free (the tool returns only free ones).
+- No double booking (the booking tool rejects it).
+
+## Known failure cases (from test calls)
+- Caller reads a phone number slowly with pauses.
+- Caller gives an email and the transcript is wrong.
+- No slots on the requested date.
+- Caller changes their mind mid-booking.
+- Caller asks about their account balance or loan rates.
+</code></pre>
+<p>Look at what this does that a one-line request never could. It says the model only sees text, and that transcripts can be wrong. It lists what the prompt must <strong>not</strong> try to control. It names formats. It separates what code enforces. It lists real failure cases, which, as Part 5 said, become your first test cases.</p>
+<h3>Step 2: Ask the AI to write the prompt from the brief</h3>
+<pre><code class="language-text">Below is a context brief for a voice agent. Write the system prompt for it.
+
+Rules:
+- Use only what the brief says. If something is missing, list the questions
+  you&#39;d need answered instead of guessing.
+- Do not write instructions for things the brief says are controlled outside
+  the prompt.
+- Keep it concise. Use short sections. One rule per behavior.
+- Do not repeat a rule in two places unless the brief calls it critical.
+
+&lt;brief&gt;
+...paste the brief...
+&lt;/brief&gt;
+</code></pre>
+<p>The &quot;list the questions instead of guessing&quot; line matters. It turns the model from a confident guesser into something that tells you what&#39;s missing from your brief.</p>
+<p class="keep-with-next">A prompt written from that brief might look like this (an example, written by hand):</p>
+<pre><code class="language-text"># Personality
+You are the booking assistant for a bank. You are calm, friendly, and brief.
+You speak in short sentences.
+
+# Goal
+Book a branch visit. Collect the caller&#39;s name, phone number, email, and
+preferred date, offer available times, confirm, and book.
+
+# Conversation
+- Ask for a preferred date, then check available slots for it.
+- Offer at most three times, in one natural sentence.
+- Collect their name, phone number, and email.
+- Before booking, read the name, phone number, email, and time back and wait
+  for a clear yes.
+- If there are no times that day, offer to check another day.
+
+# Tools
+- check_slots: use once you have a date.
+- book_visit: use only after the caller said yes to the details.
+  If a tool returns an error, say you&#39;re having trouble, then try once more.
+  If it fails again, apologize and ask them to call the branch directly.
+
+# Guardrails
+- Never give financial advice, quote rates, or answer account questions.
+  Tell the caller this line only books branch visits.
+- Never guess a time, a date, or a detail you were not given.
+- If you are not sure what the caller said, ask them to repeat it.
+</code></pre>
+<p>About 30 lines, no contradictions, no history notes, no shouting, and nothing about speed or turn-taking. (The <code>#</code> section headings follow ElevenLabs&#39; recommendation, which says models pay extra attention to headings like <code># Guardrails</code>. Other platforms and models may prefer something else, so test it.)</p>
+<h3>Step 3: Ask for a review, in a separate call</h3>
+<p>Then ask a <strong>fresh</strong> model call to review it, so it isn&#39;t anchored on having just written it:</p>
+<pre><code class="language-text">Review the voice-agent prompt below against the context brief.
+
+Do not rewrite it. Report in a table:
+1. Contradictions between lines (quote both lines).
+2. Instructions that belong in config or code, not the prompt.
+3. Scenarios from the brief&#39;s &quot;Known failure cases&quot; the prompt doesn&#39;t
+   handle.
+4. Other realistic situations a caller could create that it doesn&#39;t handle.
+5. Ambiguous instructions a model could read two ways.
+6. Rules that are repeated or that add no information.
+7. Decoration with no meaning: separator lines, filler whitespace, stray
+   characters such as a trailing backslash or escaped quotes. List them so
+   they can be removed.
+
+&lt;brief&gt;...&lt;/brief&gt;
+&lt;prompt&gt;...&lt;/prompt&gt;
+</code></pre>
+<p>Two cautions. The reviewer is also an LLM: treat the list as <strong>suggestions to test</strong>, not verdicts. And the reviewer can only judge what the brief tells it, so the better the brief, the better the review.</p>
+<h3>Step 4: Test, change one thing, and keep it clean</h3>
+<p>Now run the cases from the brief, using the approach from <a href="#chapter-5">Part 5</a>, and read the traces. When something fails:</p>
+<ol>
+<li><strong>Find the layer first</strong> (the table above). Don&#39;t touch the prompt for a config problem.</li>
+<li><strong>Change one thing at a time</strong>, and re-run the same cases. ElevenLabs&#39; own guide says the same: avoid several simultaneous changes, because you can&#39;t tell which one helped or hurt.</li>
+<li><strong>Edit; don&#39;t append.</strong> A new rule that contradicts an old one should replace it. Don&#39;t pile on.</li>
+<li><strong>Keep history in version control, not in the prompt.</strong> The prompt is what the agent reads on every call, so it should only say what is true now. &quot;Removed X&quot; belongs in a commit message.</li>
+<li><strong>Use emphasis sparingly.</strong> ElevenLabs suggests marking one or two critical rules, not everything. When every line is critical, the marker carries no information.</li>
+<li><strong>Keep it short.</strong> Every line costs tokens and latency on every turn. ElevenLabs&#39; guide notes that prompts over about 2,000 tokens add latency and cost, and suggests splitting into specialized agents or moving reference material into a knowledge base. That&#39;s one vendor&#39;s number. The principle holds for any platform.</li>
+<li><strong>Strip the decoration.</strong> AI-written prompts often carry clutter that adds no meaning: separator lines like <code>----</code> or <code>====</code>, extra blank lines, decorative headers, and stray characters such as a trailing backslash <code>\</code> or escaped quotes <code>\&quot;</code>. Each one costs tokens on every call, and stray characters can confuse the model or the tooling that loads the prompt. Clean them out before you paste the prompt in, and check the diff after each change.</li>
+</ol>
+<hr>
+<h2>A Skill You Can Use</h2>
+<p>I turned this workflow into an open agent skill in this repo: <a href="https://github.com/programmerraja/PromptEngineering/tree/main/skills/voice-agent-prompt"><code>skills/voice-agent-prompt/</code></a>. It works with any AI coding tool that supports skills (Cursor, Claude Code, and similar)—copy that folder into your skills directory and invoke it when writing, revising, reviewing, or improving a voice agent prompt.</p>
+<p class="keep-with-next">Here is what it enforces so the AI doesn&#39;t fall back into the patch loop:</p>
+<ol>
+<li><strong>Runtime first (<code>runtime.md</code>).</strong> Before writing a single line of prompt, it investigates the system: for hosted platforms it reads current docs and your config; for self-built stacks (LiveKit, Pipecat, custom) it explores your code with <code>file:line</code> evidence. It builds an ownership table (prompt vs tool description vs config vs code) and stops for your approval.</li>
+<li><strong>Audience second (<code>audience.md</code>).</strong> It records who is on the line, the languages they use, and whether they wanted the call (value vs pitch), and stops for your approval.</li>
+<li><strong>Design, then write.</strong> It designs the conversation from your goal and audience (<code>design.md</code>), then writes three separate outputs: <code>prompt.md</code>, <code>tools.md</code> (reviewing and fixing tool descriptions so they don&#39;t repeat or conflict with the prompt), and <code>config-changes.md</code> (everything the prompt can&#39;t do, plus deterministic work that belongs in code).</li>
+<li><strong>Fresh review.</strong> A separate reviewer checks the prompt, tools, and config against a checklist (mechanical pass + judgement pass) so the writer isn&#39;t grading its own work.</li>
+<li><strong>Improve from production.</strong> Once the agent is live, an Improve mode groups real calls by situation and outcome, finds which layer owns each failure, and edits only what belongs in the prompt.</li>
+</ol>
+<hr>
+<h2>The Mistakes, in One Table</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Mistake</th>
+<th align="left">Why it hurts</th>
+<th align="left">Do this instead</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Asking for a prompt from a one-line description</td>
+<td align="left">The model guesses about the system</td>
+<td align="left">Write a context brief first</td>
+</tr>
+<tr>
+<td align="left">Patching with &quot;fix this&quot; and never reading the prompt</td>
+<td align="left">Contradictions and bloat pile up</td>
+<td align="left">Read the whole prompt after every change</td>
+</tr>
+<tr>
+<td align="left">Not looking at the trace</td>
+<td align="left">You fix the wrong thing</td>
+<td align="left">Read what the model really received and returned</td>
+</tr>
+<tr>
+<td align="left">Putting config problems in the prompt</td>
+<td align="left">A prompt can&#39;t change speech rate or turn-taking</td>
+<td align="left">Ask &quot;which layer owns this?&quot; first</td>
+</tr>
+<tr>
+<td align="left">Relying on a prompt line for a hard rule</td>
+<td align="left">The model can ignore it</td>
+<td align="left">Enforce it in code; keep the prompt as backup</td>
+</tr>
+<tr>
+<td align="left">Letting the model delete a rule and leave a note about it</td>
+<td align="left">Noise in every call</td>
+<td align="left">Edit the rule out. Notes go in version control</td>
+</tr>
+<tr>
+<td align="left">Adding a &quot;never&quot; or &quot;critical&quot; instead of editing the original line</td>
+<td align="left">Conflicts and shouting</td>
+<td align="left">Replace the contradicting line</td>
+</tr>
+<tr>
+<td align="left">Assuming the model hears like a person</td>
+<td align="left">It only sees text, with transcript errors</td>
+<td align="left">Design for what it actually receives</td>
+</tr>
+<tr>
+<td align="left">Changing several things at once</td>
+<td align="left">You can&#39;t tell what helped</td>
+<td align="left">One change per test</td>
+</tr>
+<tr>
+<td align="left">Pasting AI decoration into the prompt: <code>----</code> separators, filler blank lines, stray <code>\</code> or <code>\&quot;</code></td>
+<td align="left">Extra tokens on every call, no meaning, and stray characters can confuse the model</td>
+<td align="left">Strip them before pasting; ask the reviewer to list them</td>
+</tr>
+</tbody></table>
+<h2>Beyond Voice</h2>
+<p>Voice makes the harness easy to see, because there are visible stages. The same applies elsewhere. When you ask an AI to write instructions for a coding assistant, a support bot, or any agent, the same questions apply: What tools does it actually have? What context does it load, and when? What does the platform add or change? What is enforced outside the prompt?</p>
+<h2>What This Series Was About</h2>
+<p>We started with a model that predicts the next token (Part 1) and learned that wording and structure shift the probabilities (Part 2). We learned techniques that change what&#39;s in the context (Part 3), what they cost and how to automate the search (Part 4), and how to find out whether any of it works (Part 5).</p>
+<p>This part adds the last piece: <strong>the prompt is one input among many.</strong> The model can only act on what ends up in its context, and the harness decides what that is. To get better results, prompt better, and also understand the system the prompt runs in.</p>
+<p>If you take one thing away: before you change a prompt, <strong>read what the model actually received.</strong></p>
+
+    </div>
+  </section>
+
+  <!-- ABOUT THE AUTHOR & RESOURCES -->
+  <section class="backmatter" id="about-author">
+    <header class="chapter-header">
+      <div class="chapter-label">Back Matter</div>
+      <div class="chapter-rule"></div>
+      <h1 class="chapter-title">About Me</h1>
+      <p class="chapter-lead">Building real-time voice agents, LLM systems, and production AI infrastructure.</p>
+    </header>
+    <div class="chapter-body">
+      <p>Hi, I'm <strong>K. Boopathi</strong> (<code>programmerraja</code> online). I'm an AI and voice-agent engineer working on turning language models into systems that actually hold up in production &mdash; real-time voice pipelines, prompt and harness engineering, evaluation loops, and latency/cost tuning.</p>
+      <p>I wrote this book because most prompt engineering content stops at template lists. Everything in these chapters comes from first principles and real production measurements. If something here helped you &mdash; or if you want to share what broke in your own setup &mdash; reach out or open an issue on GitHub.</p>
+
+      <h2>Links &amp; Resources</h2>
+      <ul class="link-list">
+        <li>
+          <span class="link-label">Portfolio &amp; Blog</span>
+          <a href="https://programmerraja.is-a.dev">https://programmerraja.is-a.dev</a>
+        </li>
+        <li>
+          <span class="link-label">GitHub Profile</span>
+          <a href="https://github.com/programmerraja">https://github.com/programmerraja</a>
+        </li>
+        <li>
+          <span class="link-label">Book Source Repository</span>
+          <a href="https://github.com/programmerraja/PromptEngineering">https://github.com/programmerraja/PromptEngineering</a>
+        </li>
+        <li>
+          <span class="link-label">Voice Agent Prompt Skill</span>
+          <a href="https://github.com/programmerraja/PromptEngineering/tree/main/skills/voice-agent-prompt">https://github.com/programmerraja/PromptEngineering/tree/main/skills/voice-agent-prompt</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>

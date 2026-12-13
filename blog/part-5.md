@@ -89,6 +89,8 @@ Before you trust a number, ask: **90% of what population, labeled by whom, measu
 
 ## Step 3: Score It, and Use Code Before You Use an LLM
 
+![Two-tier evaluation gate: deterministic code checks before LLM-as-judge](../assets/diagrams/fig-5-1-eval-gate.svg)
+
 The second most common mistake is handing the whole job to an LLM. A model is a good judge of *some* things, and a slow, costly, inconsistent judge of everything else.
 
 **Ask first: what can I check with plain code?**

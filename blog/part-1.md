@@ -41,6 +41,8 @@ Let's start with the basics.
 
 ## How Does an LLM Process Your Prompt?
 
+![From text to next-token probabilities](../assets/diagrams/fig-1-1-token-pipeline.svg)
+
 When you type a prompt and hit enter, here's the simplified workflow of what happens inside the model:
 
 ### Step 1: English Text → Tokens
@@ -148,6 +150,8 @@ So when you ask _"What is the capital of France?"_, the model isn't "thinking" a
 **It's all still just next-token prediction. The training just shaped _which_ predictions have high probability.**
 
 ## Model Configuration: Controlling the Output
+
+![Temperature and Top-P sampling comparison](../assets/diagrams/fig-1-2-temp-topp.svg)
 
 Remember that probability distribution we talked about? Here's where you get control. The model gives you probabilities, but **configuration parameters** decide how tokens are actually selected from those probabilities.
 

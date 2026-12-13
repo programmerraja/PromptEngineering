@@ -35,6 +35,8 @@ Each failure has a different fix. A useful habit when writing any prompt: **read
 
 ## The Core Problem: One Pass Is Not Much Thinking
 
+![Four reasoning topologies: Direct, CoT/CoD, ReAct, and Tree of Thoughts](../assets/diagrams/fig-3-1-reasoning-topologies.svg)
+
 ```
 Question → [single forward pass per token] → Answer
 ```
